@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check, explain and lay out Synth Patch rigs (patchjson/2) and variants (synthjson/2).
 
-    python3 rig.py check RIG.json [--synth PKG.json ...]
+    python3 rig.py check RIG.json [--synth PKG.json ...] [--no-stamp]
     python3 rig.py explain RIG.json [--all] [--synth PKG.json ...]
     python3 rig.py value SLUG "Control Name" TARGET [TARGET ...]
     python3 rig.py controls SLUG [--synth PKG.json ...]
@@ -12,6 +12,9 @@
 `check` reads a rig the way the Synth Patch app does (docs/rigs.md, "Reading a
 rig") and lists its problems, then the Writing-a-rig rules it breaks. Zero
 problems and zero errors means the app loads it and it makes a sound path.
+A rig that passes is stamped with about.library, the version of the app's
+library it was checked against, so the app can say on paste when this skill's
+copy is older; --no-stamp leaves the file as it is.
 
 The synths it knows: the standard modules and Demo One, from
 references/library/ (copied from the synth-patch-source repo by
@@ -549,6 +552,14 @@ def load_snapshot():
     return out
 
 
+def snapshot_library():
+    """The library version the snapshot was taken at, or None."""
+    if not SNAPSHOT.exists():
+        return None
+    v = json.loads(SNAPSHOT.read_text()).get("library")
+    return v if isinstance(v, str) and v else None
+
+
 class Registry:
     """Every synth this script knows, by slug: the modules, Demo One, --synth
     files, and the app's library synths, fetched when a rig names one."""
@@ -632,6 +643,34 @@ class Registry:
             return slug
         self.missing[ref] = f"{self.unreachable}, and it isn't in this skill's snapshot of the library"
         return None
+
+    def fetch_library_version(self):
+        """The app's library version from GET /api/synths/library-version.
+        Raises LookupError when the app has no such endpoint, and URLError,
+        OSError or ValueError when it can't be reached or read."""
+        try:
+            data = fetch_json(f"{APP}/api/synths/library-version")
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                raise LookupError("the app has no library version") from e
+            raise
+        v = data.get("version") if is_object(data) else None
+        if not (isinstance(v, str) and v):
+            raise ValueError("unexpected response from /api/synths/library-version")
+        return v
+
+    def library_version(self):
+        """The version of the library this check used: the app's when it can
+        be reached (and isn't --offline), otherwise the snapshot's. None when
+        neither has one."""
+        if not self.unreachable:
+            try:
+                return self.fetch_library_version()
+            except LookupError:
+                pass
+            except (urllib.error.URLError, OSError, ValueError) as e:
+                self.unreachable = f"couldn't reach {APP}: {getattr(e, 'reason', None) or e}"
+        return snapshot_library()
 
     def library_rows(self):
         """(rows, note): the app's listed synths, or the snapshot's when the
@@ -1206,13 +1245,33 @@ def print_report(r, label):
     print(f"{status} {label}: {len(r.problems)} problems, {len(r.errors)} errors, {len(r.warnings)} warnings")
 
 
+def stamp_library(path, data, version):
+    """Writes about.library into a checked rig or patch file, so the app can
+    tell on paste whether this skill's library is behind its own. Rewrites the
+    file only when the stamp changes; keeps any other about keys."""
+    about = data.get("about")
+    if about is not None and not is_object(about):
+        return
+    if (about or {}).get("library") == version:
+        return
+    data["about"] = {**(about or {}), "library": version}
+    Path(path).write_text(dumps(data) + "\n")
+    print(f"  Stamped about.library {version} into {path}.")
+
+
 def cmd_check(args):
     registry = Registry(args.synth, online=not args.offline)
     failed = False
+    version = None
     for path in args.rig:
-        r, _ = check_rig(load_json(path), registry)
+        data = load_json(path)
+        r, _ = check_rig(data, registry)
         print_report(r, path)
         failed |= not r.ok
+        if r.ok and not args.no_stamp and is_object(data):
+            version = version or registry.library_version()
+            if version:
+                stamp_library(path, data, version)
     return 1 if failed else 0
 
 
@@ -1481,6 +1540,7 @@ def main(argv=None):
     s.add_argument("rig", nargs="+")
     s.add_argument("--synth", **synth_arg)
     s.add_argument("--offline", **offline_arg)
+    s.add_argument("--no-stamp", action="store_true", help="don't write about.library into a rig that passes")
     s.set_defaults(fn=cmd_check)
 
     s = sub.add_parser("explain", help="every control in engine units, and the cables")
