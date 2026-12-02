@@ -14,8 +14,10 @@ examples/rigs/, and commit the result.
 
 It also writes library/app-synths.json: every synth in the app's library, from
 its public API, with each control's and jack's name, type and value settings
-and the panel size (no coordinates or artwork). rig.py reads it when the app
-can't be reached. Without the API, the snapshot already here is kept and the
+and the panel size (no coordinates or artwork), plus "library", the app's
+library version from /api/synths/library-version (kept as it was when the app
+has no such endpoint). rig.py reads it when the app can't be reached, and
+stamps that version into rigs it checks. Without the API, the snapshot already here is kept and the
 script exits 2, so a stale snapshot is never mistaken for a fresh one.
 scripts/package_skill.py runs this before it zips the skill.
 """
@@ -171,11 +173,26 @@ def write_snapshot(lib):
     doc = {
         "about": f"Every synth in the Synth Patch app's library, from {rig.APP}/api/synths, for checking rigs when "
         "the app can't be reached. Written by scripts/build_reference.py; don't edit.",
-        "synths": synths,
     }
+    version = library_version(registry)
+    if version:
+        doc["library"] = version
+    doc["synths"] = synths
     (lib / "app-synths.json").write_text(rig.dumps(doc) + "\n")
-    print(f"  Library snapshot: {len(synths)} synths from {rig.APP}")
+    print(f"  Library snapshot: {len(synths)} synths from {rig.APP}" + (f", library {version}" if version else ""))
     return True
+
+
+def library_version(registry):
+    """The app's library version, which rig.py stamps into rigs as
+    about.library. An app without the endpoint yet keeps the snapshot's own
+    value, or none."""
+    try:
+        return registry.fetch_library_version()
+    except LookupError:
+        old = rig.snapshot_library()
+        print("  The app has no library version yet" + (f"; keeping {old}." if old else "; leaving it out."))
+        return old
 
 
 def same_tree(a, b):

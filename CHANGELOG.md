@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Rig-writing skill 1.4.0:** `rig.py check` stamps `about.library` into a rig or one-synth patch that passes: the version of the app's synth library it checked names against, from the app's `/api/synths/library-version`, or from the snapshot when the app can't be reached. The app compares it on paste and says when the skill's copy of the library is older. `--no-stamp` skips it. `build_reference.py` writes the version into the snapshot as `library`.
+- **Patches and rigs:** `about.library`, written by the rigs skill and compared by the app on paste (docs/patches.md, docs/rigs.md). Readers otherwise ignore `about`.
 - **Rig-writing skill 1.3.2:** the library snapshot is refreshed: 43 synths, adding four from Bastl (Kastle 2 Alchemist, FX Wizard and Wave Bard, and Softpop SP2), and the Kastle ARP's 16 output jacks are outputs, as the app now has them. `explain` no longer says a rig of library synths is heard or played; it says nothing is heard, since they're silent.
 - **Rig-writing skill 1.3.1:** when the app can't be reached, the skill uses the library snapshot without mentioning it; it speaks up only for a synth that's in neither.
 - **Rig-writing skill 1.3.0:** one library synth and no modules is written as a one-synth patch (`synth`, `controls`, cables by jack name), which pastes on the synth's own patch page and in Rigs; `check` warns when such a request is written as a rig. New example: Matriarch Drone. Hand-over steps say Rigs, not the Play canvas.

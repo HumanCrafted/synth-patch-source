@@ -114,13 +114,13 @@ python3 scripts/rig.py check rig.json
 python3 scripts/rig.py explain rig.json      # every value in Hz, s, BPM, semitones
 ```
 
-`check` must end `OK` with 0 problems and 0 errors. **Problems** are what the app's reader reports (unknown names, values out of range, bad cables). **Errors** are rigs that load but can't sound (nothing reaches a Speaker, a cable joining two outputs). Fix warnings too unless they're intended (a control left at its default, panels overlapping, an envelope with no gate, a cable running input to output). Then read `explain` and confirm the numbers are what you meant.
+`check` must end `OK` with 0 problems and 0 errors. When it passes, it also writes `about.library` into the file: the version of the app's library the names were checked against, which the app compares on paste to tell the person when this skill is out of date. Leave it in, never write or edit it by hand, and don't mention it. **Problems** are what the app's reader reports (unknown names, values out of range, bad cables). **Errors** are rigs that load but can't sound (nothing reaches a Speaker, a cable joining two outputs). Fix warnings too unless they're intended (a control left at its default, panels overlapping, an envelope with no gate, a cable running input to output). Then read `explain` and confirm the numbers are what you meant.
 
 If you can't run Python, check by hand: every slug is in `module-names.md`; every control is in its card under the right group with a value in range; every cable end is `id/Exact Jack Name`, from an output to an input; audio reaches a Speaker; every Envelope has a gate; every instance has `x`/`y`.
 
 ### 7. Hand it over
 
-Give the rig as a `.json` file (named after the rig, kebab-case) or a JSON block, then say in a few lines what it does and what to turn. To load it in Synth Patch: open **Rigs**, then **Patch Data → Paste**, and paste the JSON. A rig with a variant or a new module needs that package added first (below). A rig of library synths only is a patch sheet; say so, and write a single library synth as a one-synth patch instead (below).
+Give the rig as a `.json` file (named after the rig, kebab-case) or a JSON block, copied from the checked file so its `about.library` comes with it, then say in a few lines what it does and what to turn. To load it in Synth Patch: open **Rigs**, then **Patch Data → Paste**, and paste the JSON. A rig with a variant or a new module needs that package added first (below). A rig of library synths only is a patch sheet; say so, and write a single library synth as a one-synth patch instead (below).
 
 ## Variants
 

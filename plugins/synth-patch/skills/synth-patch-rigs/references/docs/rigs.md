@@ -77,6 +77,7 @@ This is [`wavefolded-bass.json`](../examples/wavefolded-bass.json): a keyboard p
 | `description`, `tags`, `notes`, `source` | | As in a [patch](patches.md#a-patch). |
 | `instances` | yes | The synths on the canvas (below). A rig has no top-level `synth` or `controls`. |
 | `cables` | | Between instances' jacks (below). |
+| `about` | | As in a [patch](patches.md#a-patch). The rigs skill writes `about.library`, the version of the app's synth library it checked the rig against; on paste the app compares it with its own and says when the skill's copy is older. A rig read by the app drops it, so a rig copied back out never carries an old one. |
 
 ## Instances
 
