@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Rig-writing skill 1.3.2:** the library snapshot is refreshed: 43 synths, adding four from Bastl (Kastle 2 Alchemist, FX Wizard and Wave Bard, and Softpop SP2), and the Kastle ARP's 16 output jacks are outputs, as the app now has them. `explain` no longer says a rig of library synths is heard or played; it says nothing is heard, since they're silent.
 - **Rig-writing skill 1.3.1:** when the app can't be reached, the skill uses the library snapshot without mentioning it; it speaks up only for a synth that's in neither.
 - **Rig-writing skill 1.3.0:** one library synth and no modules is written as a one-synth patch (`synth`, `controls`, cables by jack name), which pastes on the synth's own patch page and in Rigs; `check` warns when such a request is written as a rig. New example: Matriarch Drone. Hand-over steps say Rigs, not the Play canvas.
 - **Patches:** a rig of exactly one instance, pasted as a patch, reads as that synth's patch (docs/patches.md).

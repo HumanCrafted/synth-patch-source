@@ -1247,10 +1247,15 @@ def cmd_explain(args):
     print("\nCables")
     for fi, fj, ti, tj in rig["cables"]:
         print(f"  {fi}/{fj} → {ti}/{tj}")
-    speakers = [iid for iid, pkg, _, _ in rig["instances"] if pkg and family(pkg) == "synth-patch-speaker"]
-    keys = [iid for iid, pkg, _, _ in rig["instances"] if pkg and any(c["type"] == "key" for _, c in control_entries(pkg.get("control_config")))]
-    print(f"\nHeard through: {', '.join(speakers) or 'synths with their own output'}")
-    print(f"Played from: {', '.join(keys) if keys else 'no keys on any panel; notes go to every synth with a keyboard block'}")
+    # Library synths without an engine are silent: they're never heard, and their keys play nothing
+    sounding = [(iid, pkg) for iid, pkg, _, _ in rig["instances"] if pkg and not (is_library_synth(pkg) and not pkg.get("engine"))]
+    speakers = [iid for iid, pkg in sounding if family(pkg) == "synth-patch-speaker"]
+    own_output = [iid for iid, pkg in sounding if not family(pkg) and (pkg.get("engine") or {}).get("output")]
+    keys = [iid for iid, pkg in sounding if any(c["type"] == "key" for _, c in control_entries(pkg.get("control_config")))]
+    heard = ", ".join(speakers) or ", ".join(own_output) or "nothing (library synths are silent: this is a patch sheet)"
+    print(f"\nHeard through: {heard}")
+    if sounding:
+        print(f"Played from: {', '.join(keys) if keys else 'no keys on any panel; notes go to every synth with a keyboard block'}")
     print()
     print_report(r, args.rig)
     return 0 if r.ok else 1
