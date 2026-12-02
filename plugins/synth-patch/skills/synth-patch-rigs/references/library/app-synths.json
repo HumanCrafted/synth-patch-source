@@ -1,5 +1,6 @@
 {
   "about": "Every synth in the Synth Patch app's library, from https://app.synthpatch.io/api/synths, for checking rigs when the app can't be reached. Written by scripts/build_reference.py; don't edit.",
+  "library": "2456137ff1b5",
   "synths": [
     {
       "slug": "arturia-drumbrute-impact-564cb1",
