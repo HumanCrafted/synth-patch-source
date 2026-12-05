@@ -217,7 +217,7 @@ def value_problem(control, value):
     return f"a {t} has no value"
 
 
-def read_controls(controls, cc):
+def read_controls(controls, cc, state_group=False):
     """A patch's controls read against a synth: values by key, and problems."""
     values, problems = {}, []
     if controls is None:
@@ -229,6 +229,15 @@ def read_controls(controls, cc):
         index.setdefault((control["type"], name_of(key, control)), []).append((key, control))
     for group, entries in controls.items():
         if group == "cables":
+            continue
+        # A rig instance's state (docs/rigs.md): names and ranges are the
+        # synth's engine's, which only the app has, so only the shape is checked
+        if group == "state" and state_group:
+            if not is_object(entries):
+                problems.append('state must be an object of "name": value.')
+            for name, raw in entries.items() if is_object(entries) else []:
+                if isinstance(raw, bool) or not (isinstance(raw, str) or (isinstance(raw, (int, float)) and raw == int(raw))):
+                    problems.append(f'state: "{name}" must be a whole number or a name.')
             continue
         t = TYPE_OF.get(group)
         if not t:
@@ -1037,7 +1046,7 @@ def check_rig(data, registry):
             if inst.get("controls") is not None and not (is_object(inst["controls"]) and all(is_object(v) for v in inst["controls"].values())):
                 r.problems.append(f'Instance "{iid}": "controls" must be an object of groups.')
         else:
-            values, problems = read_controls(inst.get("controls"), pkg.get("control_config"))
+            values, problems = read_controls(inst.get("controls"), pkg.get("control_config"), state_group=True)
             r.problems.extend(f'Instance "{iid}": {p}' for p in problems)
             cc = pkg.get("control_config")
             for key, value in values.items():
