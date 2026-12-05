@@ -87,6 +87,8 @@ Each group holds `"Control Name": value` pairs:
 | `touchPads` | `touch-pad` | `true` / `false` |
 | `code` | `code` | the code, as a string (new in 2.0) |
 
+A [rig](rigs.md#instances) may hold one more group, `state`, for settings a synth keeps that no panel control shows. A one-synth patch has none.
+
 **Leave out controls at their default.** Ranges and encoders default to 0 (fully counterclockwise for a unipolar knob, centered for a bipolar one), switches and LEDs to their first position, joysticks to center, code empty, and everything else to off, unless the synth gives a control its own `default`. A loaded patch sets every control the file doesn't mention to its default.
 
 Each control type, its range and how to convert clock positions from a patch sheet are in [Controls](controls.md).

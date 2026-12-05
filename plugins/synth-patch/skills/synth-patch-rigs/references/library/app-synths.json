@@ -1,6 +1,6 @@
 {
   "about": "Every synth in the Synth Patch app's library, from https://app.synthpatch.io/api/synths, for checking rigs when the app can't be reached. Written by scripts/build_reference.py; don't edit.",
-  "library": "2456137ff1b5",
+  "library": "fd020726cbc2",
   "synths": [
     {
       "slug": "arturia-drumbrute-impact-564cb1",
@@ -2501,6 +2501,151 @@
         "circle_129": { "name": "A2", "type": "key", "config": { "keyType": "natural" } },
         "circle_130": { "name": "B2", "type": "key", "config": { "keyType": "natural" } },
         "circle_131": { "name": "C3", "type": "key", "config": { "keyType": "natural" } }
+      }
+    },
+    {
+      "slug": "korg-monologue-ccf245",
+      "name": "Korg monologue",
+      "manufacturer": "Korg",
+      "model": "monologue",
+      "size": [3969, 3553],
+      "control_config": {
+        "circle_1": { "name": "Midi Output", "type": "output-jack" },
+        "circle_2": { "name": "Midi Input", "type": "input-jack" },
+        "circle_3": { "name": "Audio Input", "type": "input-jack" },
+        "circle_4": { "name": "Output", "type": "output-jack" },
+        "circle_5": { "name": "Headphones Output", "type": "output-jack" },
+        "circle_6": { "name": "USB Output", "type": "output-jack" },
+        "circle_7": { "name": "Sync Output", "type": "output-jack" },
+        "circle_8": { "name": "Sync Input", "type": "input-jack" },
+        "circle_9": {
+          "name": "VCO 2 Octave 16' Indicator",
+          "type": "led",
+          "config": { "positionNames": ["Off", "On"] }
+        },
+        "circle_10": {
+          "name": "VCO 2 Octave 8' Indicator",
+          "type": "led",
+          "config": { "positionNames": ["Off", "On"] }
+        },
+        "circle_11": { "name": "Master", "type": "knob", "config": { "valueRange": "unipolar" } },
+        "circle_12": {
+          "name": "VCO 1 Wave",
+          "type": "toggle",
+          "config": { "positionNames": ["Saw", "Triangle", "Square"] }
+        },
+        "circle_13": { "name": "VCO 2 Pitch", "type": "knob", "config": { "valueRange": "bipolar" } },
+        "circle_14": { "name": "Mixer VCO 1", "type": "knob", "config": { "valueRange": "unipolar" } },
+        "circle_15": { "name": "Filter Cutoff", "type": "knob", "config": { "valueRange": "unipolar" } },
+        "circle_16": { "name": "EG Type", "type": "toggle", "config": { "positionNames": ["A/D", "A/G/D", "Gate"] } },
+        "circle_17": { "name": "EG Attack", "type": "knob", "config": { "valueRange": "unipolar" } },
+        "circle_18": { "name": "EG Decay", "type": "knob", "config": { "valueRange": "unipolar" } },
+        "circle_19": { "name": "EG Int", "type": "knob", "config": { "valueRange": "unipolar" } },
+        "circle_20": {
+          "name": "EG Target",
+          "type": "toggle",
+          "config": { "positionNames": ["Pitch", "Pitch 2", "Cutoff"] }
+        },
+        "circle_21": { "name": "Tempo", "type": "knob", "config": { "valueRange": "unipolar" } },
+        "circle_22": {
+          "name": "VCO 2 Octave 4' Indicator",
+          "type": "led",
+          "config": { "positionNames": ["Off", "On"] }
+        },
+        "circle_23": {
+          "name": "VCO 2 Octave 2' Indicator",
+          "type": "led",
+          "config": { "positionNames": ["Off", "On"] }
+        },
+        "circle_24": { "name": "Drive", "type": "knob", "config": { "valueRange": "unipolar" } },
+        "circle_25": { "name": "VCO 1 Shape", "type": "knob", "config": { "valueRange": "unipolar" } },
+        "circle_26": {
+          "name": "VCO 2 Wave",
+          "type": "toggle",
+          "config": { "positionNames": ["Saw", "Triangle", "Noise"] }
+        },
+        "circle_27": {
+          "name": "VCO 2 Sync / Ring",
+          "type": "toggle",
+          "config": { "positionNames": ["Sync", "Off", "Ring"] }
+        },
+        "circle_28": { "name": "VCO 2 Shape", "type": "knob", "config": { "valueRange": "unipolar" } },
+        "circle_29": { "name": "Mixer VCO 2", "type": "knob", "config": { "valueRange": "unipolar" } },
+        "circle_30": { "name": "Filter Resonance", "type": "knob", "config": { "valueRange": "unipolar" } },
+        "circle_31": {
+          "name": "LFO Wave",
+          "type": "toggle",
+          "config": { "positionNames": ["Saw", "Triangle", "Square"] }
+        },
+        "circle_32": { "name": "LFO Mode", "type": "toggle", "config": { "positionNames": ["Fast", "Slow", "1-Shot"] } },
+        "circle_33": { "name": "LFO Rate", "type": "knob", "config": { "valueRange": "unipolar" } },
+        "circle_34": { "name": "LFO Int", "type": "knob", "config": { "valueRange": "unipolar" } },
+        "circle_35": {
+          "name": "LFO Target",
+          "type": "toggle",
+          "config": { "positionNames": ["Pitch", "Shape", "Cutoff"] }
+        },
+        "circle_36": { "name": "Key Trg / Hold", "type": "button" },
+        "circle_37": { "name": "Octave -2 Indicator", "type": "led", "config": { "positionNames": ["Off", "On"] } },
+        "circle_38": { "name": "Octave -1 Indicator", "type": "led", "config": { "positionNames": ["Off", "On"] } },
+        "circle_39": { "name": "Octave 0 Indicator", "type": "led", "config": { "positionNames": ["Off", "On"] } },
+        "circle_40": { "name": "Octave +1 Indicator", "type": "led", "config": { "positionNames": ["Off", "On"] } },
+        "circle_41": { "name": "Octave +2 Indicator", "type": "led", "config": { "positionNames": ["Off", "On"] } },
+        "circle_42": {
+          "name": "Sequencer Motion / Slide / Note",
+          "type": "toggle",
+          "config": { "positionNames": ["Note", "Slide", "Motion"] }
+        },
+        "circle_43": { "name": "Edit Mode", "type": "button" },
+        "circle_44": { "name": "Write", "type": "button" },
+        "circle_45": { "name": "Exit", "type": "button" },
+        "circle_46": { "name": "Play", "type": "button" },
+        "circle_47": { "name": "Rec", "type": "button" },
+        "circle_48": { "name": "Rest", "type": "button" },
+        "circle_49": { "name": "Shift", "type": "button" },
+        "circle_50": { "name": "Program / Value", "type": "rotary-encoder" },
+        "circle_51": { "name": "Slider", "type": "slider-angled", "config": { "valueRange": "bipolar" } },
+        "circle_52": { "name": "Button 1", "type": "button" },
+        "circle_53": { "name": "Button 2", "type": "button" },
+        "circle_54": { "name": "Button 3", "type": "button" },
+        "circle_55": { "name": "Button 4", "type": "button" },
+        "circle_56": { "name": "Button 5", "type": "button" },
+        "circle_57": { "name": "Button 6", "type": "button" },
+        "circle_58": { "name": "Button 7", "type": "button" },
+        "circle_59": { "name": "Button 8", "type": "button" },
+        "circle_60": { "name": "Button 9", "type": "button" },
+        "circle_61": { "name": "Button 10", "type": "button" },
+        "circle_62": { "name": "Button 11", "type": "button" },
+        "circle_63": { "name": "Button 12", "type": "button" },
+        "circle_64": { "name": "Button 13", "type": "button" },
+        "circle_65": { "name": "Button 14", "type": "button" },
+        "circle_66": { "name": "Button 15", "type": "button" },
+        "circle_67": { "name": "Button 16", "type": "button" },
+        "circle_68": { "name": "F#0", "type": "key", "config": { "keyType": "accidental" } },
+        "circle_69": { "name": "G#0", "type": "key", "config": { "keyType": "accidental" } },
+        "circle_70": { "name": "A#0", "type": "key", "config": { "keyType": "accidental" } },
+        "circle_71": { "name": "C#1", "type": "key", "config": { "keyType": "accidental" } },
+        "circle_72": { "name": "D#1", "type": "key", "config": { "keyType": "accidental" } },
+        "circle_73": { "name": "F#1", "type": "key", "config": { "keyType": "accidental" } },
+        "circle_74": { "name": "G#1", "type": "key", "config": { "keyType": "accidental" } },
+        "circle_75": { "name": "A#1", "type": "key", "config": { "keyType": "accidental" } },
+        "circle_76": { "name": "C#2", "type": "key", "config": { "keyType": "accidental" } },
+        "circle_77": { "name": "D#2", "type": "key", "config": { "keyType": "accidental" } },
+        "circle_78": { "name": "E0", "type": "key", "config": { "keyType": "natural" } },
+        "circle_79": { "name": "F0", "type": "key", "config": { "keyType": "natural" } },
+        "circle_80": { "name": "G0", "type": "key", "config": { "keyType": "natural" } },
+        "circle_81": { "name": "A0", "type": "key", "config": { "keyType": "natural" } },
+        "circle_82": { "name": "B0", "type": "key", "config": { "keyType": "natural" } },
+        "circle_83": { "name": "C1", "type": "key", "config": { "keyType": "natural" } },
+        "circle_84": { "name": "D1", "type": "key", "config": { "keyType": "natural" } },
+        "circle_85": { "name": "E1", "type": "key", "config": { "keyType": "natural" } },
+        "circle_86": { "name": "F1", "type": "key", "config": { "keyType": "natural" } },
+        "circle_87": { "name": "G1", "type": "key", "config": { "keyType": "natural" } },
+        "circle_88": { "name": "A1", "type": "key", "config": { "keyType": "natural" } },
+        "circle_89": { "name": "B1", "type": "key", "config": { "keyType": "natural" } },
+        "circle_90": { "name": "C2", "type": "key", "config": { "keyType": "natural" } },
+        "circle_91": { "name": "D2", "type": "key", "config": { "keyType": "natural" } },
+        "circle_92": { "name": "E2", "type": "key", "config": { "keyType": "natural" } }
       }
     },
     {

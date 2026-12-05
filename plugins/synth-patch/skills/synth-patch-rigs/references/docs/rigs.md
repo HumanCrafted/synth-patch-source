@@ -91,6 +91,17 @@ This is [`wavefolded-bass.json`](../examples/wavefolded-bass.json): a keyboard p
 
 Values are patch values, not engine units: knobs 0 to 1 (−1 to 1 when bipolar), switches by position name, buttons `true` or `false`, and code as a string in the `code` group. Each synth's [engine](engine.md) turns them into Hz, octaves and seconds, so a rig reads like a patch sheet. The [module reference](modules.md#module-reference) says what each knob's travel covers.
 
+**State.** Some synths keep settings that no panel control shows: an octave shift or a scale that a combination of pads steps through. In a rig these are one more group of the instance's `controls`, `state`, after the panel's own groups:
+
+```json
+"controls": {
+  "knobs": { "Pitch": 0.5 },
+  "state": { "Octave": 2, "Scale": "Major" }
+}
+```
+
+The names and values are the synth's own, from its engine, not from its panel: a whole number in a range, or one of a list of names. An entry where the synth starts (0, or the first name) is left out, like a control at its default. The app writes `state` as the pads change it while audio runs, and a synth takes it up again when audio starts. Only a rig holds `state`, and only for a synth that keeps some.
+
 **Positions.** Panels are big: the Keyboard module is 2272 px wide, Demo One 2268, the Oscillator 1240. Place instances left to right in signal order, with a gap of about 120 px, or in rows. The [module table](modules.md#the-modules) lists every module's panel size.
 
 ## Cables
@@ -129,6 +140,7 @@ Reading is exact, as for [one-synth patches](patches.md#reading-a-patch), instan
 - an instance without an `id`, or two with the same `id`
 - an instance whose `synth` isn't a string (a rig can't define a synth), or names a synth the reader doesn't know
 - a control or value that doesn't match the instance's synth exactly
+- `state` on a synth that keeps none, a name in it the synth doesn't have, or a value outside its range or list
 - a cable that doesn't name `"instance/Jack Name"` at both ends, names an instance that isn't in the rig or a jack that isn't on it, or has both ends on one jack
 - a cable color that isn't a name from the table or `#RRGGBB`
 
