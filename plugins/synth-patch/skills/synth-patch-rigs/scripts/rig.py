@@ -236,8 +236,8 @@ def read_controls(controls, cc, state_group=False):
             if not is_object(entries):
                 problems.append('state must be an object of "name": value.')
             for name, raw in entries.items() if is_object(entries) else []:
-                if isinstance(raw, bool) or not (isinstance(raw, str) or (isinstance(raw, (int, float)) and raw == int(raw))):
-                    problems.append(f'state: "{name}" must be a whole number or a name.')
+                if isinstance(raw, bool) or not isinstance(raw, (str, int, float)):
+                    problems.append(f'state: "{name}" must be a number or a name.')
             continue
         t = TYPE_OF.get(group)
         if not t:
