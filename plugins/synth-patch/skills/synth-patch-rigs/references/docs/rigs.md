@@ -100,7 +100,7 @@ Values are patch values, not engine units: knobs 0 to 1 (−1 to 1 when bipolar)
 }
 ```
 
-The names and values are the synth's own, from its engine, not from its panel: a whole number in a range, or one of a list of names. An entry where the synth starts is left out, like a control at its default: usually 0 or the first name, unless the synth starts somewhere else (a tempo, say). The app writes `state` as the pads change it while audio runs, and a synth takes it up again when audio starts. Only a rig holds `state`, and only for a synth that keeps some.
+The names and values are the synth's own, from its engine, not from its panel: a whole number in a range, a number from 0 to 1 (what a knob was set to while a pad was held, kept to four decimal places), or one of a list of names. An entry where the synth starts is left out, like a control at its default: usually 0 or the first name, unless the synth starts somewhere else (a tempo or a level, say). The app writes `state` as the pads change it while audio runs, and a synth takes it up again when audio starts. Only a rig holds `state`, and only for a synth that keeps some.
 
 **Positions.** Panels are big: the Keyboard module is 2272 px wide, Demo One 2268, the Oscillator 1240. Place instances left to right in signal order, with a gap of about 120 px, or in rows. The [module table](modules.md#the-modules) lists every module's panel size.
 

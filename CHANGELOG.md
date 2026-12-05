@@ -3,6 +3,8 @@
 ## Unreleased
 
 - **Rigs:** `state`, one more group in an instance's `controls`, for settings a synth keeps that no panel control shows (an octave shift, a scale), by the synth's own names (docs/rigs.md). The app saves it as the pads change it and puts it back when audio starts.
+- **Rigs:** a `state` value can also be a number from 0 to 1, for what a knob was set to while a pad was held (docs/rigs.md).
+- **Rig-writing skill 1.4.2:** `rig.py check` accepts those numbers in a `state` group.
 - **Rig-writing skill 1.4.1:** `rig.py check` reads a `state` group in a rig's instance: it checks the shape (whole numbers or names) and leaves the names to the app, which has each synth's own.
 - **Rig-writing skill 1.4.0:** `rig.py check` stamps `about.library` into a rig or one-synth patch that passes: the version of the app's synth library it checked names against, from the app's `/api/synths/library-version`, or from the snapshot when the app can't be reached. The app compares it on paste and says when the skill's copy of the library is older. `--no-stamp` skips it. `build_reference.py` writes the version into the snapshot as `library`.
 - **Patches and rigs:** `about.library`, written by the rigs skill and compared by the app on paste (docs/patches.md, docs/rigs.md). Readers otherwise ignore `about`.
