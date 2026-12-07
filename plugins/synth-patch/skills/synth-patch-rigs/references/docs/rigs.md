@@ -130,7 +130,20 @@ A rig plays when its synths have [engines](engine.md). Each instance's engine ru
 - **Notes** from the computer keyboard or a MIDI device go to the synths with keys on their panel: a Keyboard module, or a synth with a keybed. Only when no synth in the rig has keys do they go to every synth with a `keyboard` block. So a rig with a Keyboard module plays the modules it's cabled to through their V/Oct and gate inputs, and doesn't also play them directly.
 - **Normals** make a module work before it's fully patched: the Sequencer and Random run on their own clocks, Random samples its own noise, and the VCA's Initial Level can pass sound with nothing in its CV.
 
-An instance whose synth has no engine still shows and can be cabled, but makes no sound. [`demo-one-echo.json`](../examples/demo-one-echo.json) mixes the two kinds: Demo One, a drawn synth, played from the computer keyboard through a Delay module and a Speaker, with an LFO module sweeping its filter.
+An instance whose synth has no engine, and no firmware in the app (below), still shows and can be cabled, but makes no sound. [`demo-one-echo.json`](../examples/demo-one-echo.json) mixes the two kinds: Demo One, a drawn synth, played from the computer keyboard through a Delay module and a Speaker, with an LFO module sweeping its filter.
+
+### Firmware synths
+
+Some synths in the app's library run their [maker's own firmware](engine.md#maker-firmware) behind the panel. In a rig they make sound like a synth with an engine, with these differences:
+
+- **Heard directly.** A firmware synth's sound comes out of its output jack and needs no Speaker. Once that jack is cabled it's heard only through the cable, like Demo One.
+- **Jacks are the hardware's.** The first firmware synths have one audio input and one audio output and nothing else: no pitch, gate or clock in. So modules can feed one audio, or process its output, but a Keyboard module or Sequencer can't play it.
+- **Played from its pads.** Pads are held while audio runs: by click or touch, or from the computer keys the app gives each pad. Notes from the computer keyboard don't reach a firmware synth; its keys hold pads instead. The keys go to one synth at a time, the key target: the last synth clicked that takes keys (a firmware synth, or a Keyboard module), or the first on the canvas.
+- **Nothing is saved as held.** With audio off, a click on a pad marks it, and the mark is saved like on a patch page (`"touchPads": { "String 1": true }`). A mark is only shown; when audio starts no pad is down. So a firmware synth is silent until someone touches a pad, unless a saved switch keeps it going afterwards (a latched arpeggiator).
+- **Knobs and switches** are saved as on any synth, and start where the firmware expects rather than at 0.
+- **[State](#instances)** holds what the pads change that the panel doesn't show. The app writes it while audio runs and gives it back to the firmware when audio starts, or straight away when a rig is pasted while audio runs.
+
+Which synths have firmware, and each one's state names, ranges and computer keys, come from the app, not from the synth's package. The [rig-writing skill](https://github.com/HumanCrafted/synth-patch-source/blob/main/plugins/synth-patch/skills/synth-patch-rigs/SKILL.md) reads them: `rig.py synths` marks the synths that make sound, and `rig.py controls <slug>` lists one's state and keys.
 
 ## Reading a rig
 
@@ -158,6 +171,7 @@ A checklist for writing a rig by hand or with an assistant:
 4. Write values as patch values: knob travel 0 to 1, switch position names from the package, booleans for buttons. Leave out controls at their default.
 5. Cable from an output jack to an input jack. Send pitch to V/Oct inputs, gates to Gate inputs, audio onward, and end at a Speaker.
 6. If the rig should be played from a keyboard, add a Keyboard module and cable its Pitch Output and Gate Output.
+7. For a [firmware synth](#firmware-synths), write its `state` by the synth's own names, and say in `notes` which pads to touch once audio is on.
 
 ## Not in 2.0
 

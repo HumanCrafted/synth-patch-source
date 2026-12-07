@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Docs:** synths that run their maker's firmware in the app. docs/engine.md says what that is (it replaces the note that maker engines are only reserved), and docs/rigs.md has a Firmware synths section: heard directly, audio jacks only, played from pads and the computer keys, pads saved as marks and never as held, and where `state` comes from. No format changes.
+- **Rig-writing skill 1.5.0:** library synths that make sound. `rig.py` reads the app's firmware indexes (and keeps what it needs of them in the library snapshot), so `synths` marks the synths that make sound, `controls <slug>` lists a synth's computer keys, audio jacks, firmware start values and state with its ranges, and `check` reads `state` by name and range, counts these synths as heard, and says how each is heard and played. It no longer calls every library synth silent. Nothing in the skill names a maker or a model: a synth added to the app's index is picked up the next time the snapshot is built. New example: String Through FX.
 - **Rigs:** `state`, one more group in an instance's `controls`, for settings a synth keeps that no panel control shows (an octave shift, a scale), by the synth's own names (docs/rigs.md). The app saves it as the pads change it and puts it back when audio starts.
 - **Rigs:** a `state` value can also be a number from 0 to 1, for what a knob was set to while a pad was held (docs/rigs.md).
 - **Rig-writing skill 1.4.2:** `rig.py check` accepts those numbers in a `state` group.

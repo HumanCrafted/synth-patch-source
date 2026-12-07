@@ -25,6 +25,11 @@ come from references/library/app-synths.json, a snapshot of every library
 synth's names that build_reference.py writes. `synths` lists them. Pass any
 other synth or variant with --synth; --offline uses the snapshot on purpose.
 
+Some library synths run their maker's firmware in the app, so they make sound
+and keep settings of their own (docs/rigs.md, "State"). Which ones, their
+settings and their computer keys come from the app's firmware indexes
+(FIRMWARE_INDEXES), or from the snapshot.
+
 Standard library only, Python 3.8+.
 """
 
@@ -48,6 +53,10 @@ APP = os.environ.get("SYNTHPATCH_APP", "https://app.synthpatch.io").rstrip("/")
 # Free accounts save rigs with up to this many library synths (each placement
 # counts; modules don't)
 FREE_LIBRARY_SYNTHS = 4
+# Maker firmware the app runs behind library synths, one index per hardware
+# platform: { "engines": { "<slug without its id suffix>": { "mapping": … } } }.
+# A new platform adds its index here.
+FIRMWARE_INDEXES = ["/play/daisy/index.json"]
 
 # ── The format's tables (docs/patches.md, docs/controls.md) ────────────────
 
@@ -217,8 +226,53 @@ def value_problem(control, value):
     return f"a {t} has no value"
 
 
-def read_controls(controls, cc, state_group=False):
-    """A patch's controls read against a synth: values by key, and problems."""
+def state_default(spec):
+    if "default" in spec:
+        return spec["default"]
+    return spec["values"][0] if spec.get("values") else 0
+
+
+def state_kind(spec):
+    """What a state entry's value may be, in words."""
+    if spec.get("values"):
+        return "one of " + ", ".join(f'"{v}"' for v in spec["values"])
+    lo, hi = spec.get("min"), spec.get("max")
+    if spec.get("decimal"):
+        return f"a number from {0 if lo is None else lo} to {1 if hi is None else hi}"
+    return "a whole number" + (f" from {lo} to {hi}" if lo is not None and hi is not None else "")
+
+
+def read_state(entries, spec):
+    """A rig instance's state read against its synth's, as the app's
+    readState does: (problems, warnings)."""
+    if not spec:
+        return ["state: this synth keeps no state."], []
+    if not is_object(entries):
+        return ['state must be an object of "name": value.'], []
+    problems, warnings = [], []
+    for name, value in entries.items():
+        s = spec.get(name)
+        if not s:
+            near = difflib.get_close_matches(name, list(spec), n=1, cutoff=0.6)
+            problems.append(f'state: nothing named "{name}".' + (f' Did you mean "{near[0]}"?' if near else f" It keeps: {', '.join(spec)}."))
+            continue
+        if s.get("values"):
+            ok = isinstance(value, str) and value in s["values"]
+        elif s.get("decimal"):
+            ok = is_number(value) and s.get("min", 0) <= value <= s.get("max", 1)
+        else:
+            ok = is_number(value) and float(value).is_integer() and s.get("min", -math.inf) <= value <= s.get("max", math.inf)
+        if not ok:
+            problems.append(f'state: "{name}" must be {state_kind(s)}.')
+        elif value == state_default(s):
+            warnings.append(f'state "{name}" is where the synth starts ({describe(value)}); leave it out.')
+    return problems, warnings
+
+
+def read_controls(controls, cc, state_group=False, state_spec=None, state_warnings=None):
+    """A patch's controls read against a synth: values by key, and problems.
+    `state_spec` is the synth's own state (a firmware synth's), None when it
+    isn't known, so only the shape is checked."""
     values, problems = {}, []
     if controls is None:
         return values, problems
@@ -230,8 +284,13 @@ def read_controls(controls, cc, state_group=False):
     for group, entries in controls.items():
         if group == "cables":
             continue
-        # A rig instance's state (docs/rigs.md): names and ranges are the
-        # synth's engine's, which only the app has, so only the shape is checked
+        # A rig instance's state (docs/rigs.md), by the synth's own names
+        if group == "state" and state_group and state_spec is not None:
+            found, warned = read_state(entries, state_spec)
+            problems.extend(found)
+            if state_warnings is not None:
+                state_warnings.extend(warned)
+            continue
         if group == "state" and state_group:
             if not is_object(entries):
                 problems.append('state must be an object of "name": value.')
@@ -522,6 +581,89 @@ def is_library_synth(pkg):
     return bool(pkg and pkg.get("_app"))
 
 
+def firmware_of(pkg):
+    """A library synth's maker firmware, as this script keeps it (see
+    firmware_entry), or None."""
+    fw = (pkg or {}).get("firmware")
+    return fw if is_object(fw) else None
+
+
+def is_silent(pkg):
+    """A library synth with nothing behind its panel: no engine in its
+    package and no firmware in the app."""
+    return is_library_synth(pkg) and not pkg.get("engine") and not firmware_of(pkg)
+
+
+def firmware_entry(engine):
+    """One engine from a firmware index, trimmed to what writing and checking
+    a rig needs: its audio jacks, the settings it keeps, its pads and the
+    computer keys that hold them. No pins, addresses or wasm."""
+    mapping = engine.get("mapping") if is_object(engine) else None
+    if not is_object(mapping):
+        return None
+    out = {"platform": mapping.get("platform") or engine.get("kind")}
+    audio = mapping.get("audio") or {}
+    for side, key in (("in", "input"), ("out", "output")):
+        jack = next((name for name, a in audio.items() if is_object(a) and a.get(side)), None)
+        if jack:
+            out[key] = jack
+    controls = mapping.get("controls") or {}
+    notes = {n: c["about"] for n, c in controls.items() if is_object(c) and isinstance(c.get("about"), str) and not c["about"].startswith("Each switch position lists")}
+    # A switch's note follows the pin sentence the mapping opens with
+    for n, c in controls.items():
+        if is_object(c) and isinstance(c.get("about"), str) and c["about"].startswith("Each switch position lists"):
+            rest = c["about"].partition(". ")[2].strip()
+            if rest:
+                notes[n] = rest
+    if notes:
+        out["notes"] = notes
+    # Where the firmware expects each knob, slider and switch to start
+    defaults = {n: c["default"] for n, c in controls.items() if is_object(c) and "pad" not in c and is_number(c.get("default"))}
+    if defaults:
+        out["defaults"] = defaults
+    pads = [n for n, c in controls.items() if is_object(c) and "pad" in c]
+    if pads:
+        out["pads"] = pads
+    if is_object(mapping.get("keys")) and mapping["keys"]:
+        out["keys"] = mapping["keys"]
+    state = {}
+    for name, s in (mapping.get("state") or {}).items():
+        if not is_object(s):
+            continue
+        entry = {k: s[k] for k in ("values", "min", "max", "decimal", "default") if k in s}
+        # The first entry's note explains the format, not the setting
+        if isinstance(s.get("about"), str) and not s["about"].startswith("Settings the pads change"):
+            entry["about"] = s["about"]
+        state[name] = entry
+    out["state"] = state
+    return out
+
+
+def with_firmware_defaults(pkg):
+    """A firmware synth's controls, each starting where its firmware expects
+    (a knob halfway, say) unless the panel sets its own default, as the app's
+    withFirmwareDefaults does. Knobs and sliders read 0 to 1 on the firmware's
+    side; a switch gives a position."""
+    defaults = (firmware_of(pkg) or {}).get("defaults") or {}
+    for key, c in control_entries(pkg.get("control_config")):
+        d = defaults.get(name_of(key, c))
+        config = c.get("config") or {}
+        if d is None or "default" in config:
+            continue
+        positions = positions_of(c)
+        if positions:
+            value = positions[int(d)] if float(d).is_integer() and 0 <= d < len(positions) else None
+        elif c["type"] in ("knob", "slider", "slider-angled", "wheel"):
+            value = round(d * 2 - 1, 4) if is_bipolar(c) else d
+        else:
+            value = None
+        if is_number(value) and float(value).is_integer():
+            value = int(value)
+        if value is not None:
+            c["config"] = {**config, "default": value}
+    return pkg
+
+
 # The snapshot: every library synth's names, value settings and panel size,
 # written by build_reference.py, for when the app can't be reached (a sandbox
 # that only allows listed hosts, no network). No coordinates or artwork.
@@ -546,6 +688,10 @@ def snapshot_entry(pkg):
     out["control_config"] = cc
     if pkg.get("engine"):
         out["engine"] = pkg["engine"]
+    if firmware_of(pkg):
+        if pkg.get("description"):
+            out["description"] = pkg["description"]
+        out["firmware"] = pkg["firmware"]
     return out
 
 
@@ -578,6 +724,7 @@ class Registry:
         self.online = online
         self._app_list = None
         self._snapshot = None
+        self._firmware = None
         self.unreachable = None if online else "--offline"  # why the app can't be used
         self.from_snapshot = []  # slugs read from the snapshot
         self.missing = {}  # ref → why it couldn't be found
@@ -603,6 +750,36 @@ class Registry:
             self._app_list = [r for r in rows if is_object(r) and isinstance(r.get("slug"), str)]
         return self._app_list
 
+    def firmware(self):
+        """The app's maker firmware by slug without its id suffix, from every
+        index in FIRMWARE_INDEXES. An index the app doesn't have is skipped;
+        raises URLError, OSError or ValueError when the app can't be reached."""
+        if self._firmware is None:
+            found = {}
+            for path in FIRMWARE_INDEXES:
+                try:
+                    data = fetch_json(APP + path)
+                except urllib.error.HTTPError as e:
+                    if e.code == 404:
+                        continue
+                    raise
+                for slug, engine in ((data.get("engines") if is_object(data) else None) or {}).items():
+                    entry = firmware_entry(engine)
+                    if entry:
+                        found[slug] = entry
+            self._firmware = found
+        return self._firmware
+
+    def sounding(self):
+        """Slugs (without id suffix) of library synths with firmware: the
+        app's, or the snapshot's when the app can't be reached."""
+        if not self.unreachable:
+            try:
+                return set(self.firmware())
+            except (urllib.error.URLError, OSError, ValueError) as e:
+                self.unreachable = f"couldn't reach {APP}: {getattr(e, 'reason', None) or e}"
+        return {base_slug(slug) for slug, pkg in self.snapshot().items() if firmware_of(pkg)}
+
     def fetch_live(self, ref):
         """The library synth `ref` from the app, as a package. Raises
         LookupError when the app says it has none, and URLError, OSError or
@@ -624,6 +801,11 @@ class Registry:
         engine = s.get("engine")
         if is_object(engine) and isinstance(engine.get("blocks"), list):
             pkg["engine"] = engine
+        # Firmware stands in only for a synth with no engine of its own
+        fw = None if pkg.get("engine") else self.firmware().get(base_slug(pkg["slug"]) if pkg.get("slug") else "")
+        if fw:
+            pkg["firmware"] = fw
+            with_firmware_defaults(pkg)
         if isinstance(s.get("frame_svg_path"), str):
             pkg["_size"] = frame_size(s["frame_svg_path"])
         return pkg
@@ -949,6 +1131,9 @@ AUDIO_OUTPUTS = {
 GATE_INPUTS = {"Gate Input", "Clock Input", "Reset Input", "Run Input", "Sync Input"}
 
 
+CONTROL_OUTPUTS = ("Envelope Output", "Pitch Output", "Gate Output", "Clock Output", "LFO Output")
+
+
 class Report:
     def __init__(self):
         self.problems, self.errors, self.warnings = [], [], []
@@ -1046,8 +1231,13 @@ def check_rig(data, registry):
             if inst.get("controls") is not None and not (is_object(inst["controls"]) and all(is_object(v) for v in inst["controls"].values())):
                 r.problems.append(f'Instance "{iid}": "controls" must be an object of groups.')
         else:
-            values, problems = read_controls(inst.get("controls"), pkg.get("control_config"), state_group=True)
+            # A library synth's state is known (firmware, or none); another
+            # synth's is its engine's, which only the app has
+            state_spec = (firmware_of(pkg) or {}).get("state", {}) if is_library_synth(pkg) else None
+            state_warnings = []
+            values, problems = read_controls(inst.get("controls"), pkg.get("control_config"), state_group=True, state_spec=state_spec, state_warnings=state_warnings)
             r.problems.extend(f'Instance "{iid}": {p}' for p in problems)
+            r.warnings.extend(f'Instance "{iid}": {w}' for w in state_warnings)
             cc = pkg.get("control_config")
             for key, value in values.items():
                 c = cc[key]
@@ -1112,7 +1302,7 @@ def check_rig(data, registry):
         cables.append((fi, fj, ti, tj))
 
     rig_rules(r, instances, by_id, cables)
-    if raw is data and len(instances) == 1 and is_library_synth(instances[0][1]):
+    if raw is data and len(instances) == 1 and is_silent(instances[0][1]):
         r.warnings.append(
             'One library synth and nothing else: write it as a one-synth patch ("synth", "controls", "cables" by jack name) '
             "so it pastes on the synth's own patch page as well as in Rigs."
@@ -1142,18 +1332,19 @@ def rig_rules(r, instances, by_id, cables):
         used.update([fi, ti])
 
     speakers = [iid for iid, pkg, _, _ in instances if pkg and family(pkg) == "synth-patch-speaker"]
-    own_output = [iid for iid, pkg, _, _ in instances if pkg and not family(pkg) and (pkg.get("engine") or {}).get("output")]
+    own_output = [iid for iid, pkg, _, _ in instances if pkg and not family(pkg) and ((pkg.get("engine") or {}).get("output") or (firmware_of(pkg) or {}).get("output"))]
     unchecked = [iid for iid, pkg, _, _ in instances if pkg is None]
     library = [iid for iid, pkg, _, _ in instances if is_library_synth(pkg)]
-    silent = {iid for iid, pkg, _, _ in instances if is_library_synth(pkg) and not pkg.get("engine")}
+    silent = {iid for iid, pkg, _, _ in instances if is_silent(pkg)}
     heard = [s for s in speakers if any(fi not in silent for fi, _ in fed.get((s, "Speaker Input"), []))]
-    diagram = bool(instances) and len(library) == len(instances)
+    diagram = bool(instances) and len(silent) == len(instances)
     if not instances:
         r.errors.append("The rig has no instances.")
-    elif diagram and not own_output:
+    elif diagram:
         r.notes.append(
-            "Only library synths, which are silent: this is a patch diagram. "
-            "For sound, add modules (Oscillator → Filter → VCA → Speaker) and cable them in."
+            "Only silent library synths: this is a patch diagram. "
+            "For sound, add modules (Oscillator → Filter → VCA → Speaker) and cable them in, "
+            "or a library synth that makes sound (`rig.py synths` marks them)."
         )
     elif not heard and not own_output and not unchecked:
         r.errors.append("Nothing is heard: cable the audio into a Speaker's Speaker Input (synth-patch-speaker).")
@@ -1162,6 +1353,20 @@ def rig_rules(r, instances, by_id, cables):
             f"{len(library)} library synths: free accounts save rigs with up to {FREE_LIBRARY_SYNTHS} "
             "(modules don't count); Pro saves more."
         )
+    for iid, pkg, _, _ in instances:
+        fw = firmware_of(pkg)
+        if not fw:
+            continue
+        cabled_out = any(f == (iid, fw.get("output")) for srcs in fed.values() for f in srcs)
+        heard_how = "heard only through its cable" if cabled_out else "heard directly"
+        how = f"{iid} ({pkg.get('name')}) runs its maker's firmware: {heard_how}"
+        if fw.get("pads"):
+            how += ", and played from its pads once audio is on (nothing is saved as held, so say which to touch"
+            how += f"; `rig.py controls {slug_for(pkg)}` lists its computer keys)" if fw.get("keys") else ")"
+        r.notes.append(how + ".")
+    firmware_ids = [iid for iid, pkg, _, _ in instances if firmware_of(pkg) and firmware_of(pkg).get("keys")]
+    if len(firmware_ids) > 1:
+        r.notes.append(f"{', '.join(firmware_ids)} all take the computer keys, one at a time: the last one clicked, or the first on the canvas.")
     for s in speakers:
         if not fed.get((s, "Speaker Input")):
             r.errors.append(f'Speaker "{s}" has nothing in its Speaker Input.')
@@ -1191,13 +1396,17 @@ def rig_rules(r, instances, by_id, cables):
             fpkg = by_id[fi][0]
             ffam = family(fpkg) if fpkg else None
             tpkg = by_id[ti][0]
-            if is_library_synth(fpkg) and not fpkg.get("engine") and tpkg and family(tpkg):
-                r.warnings.append(f"{fi}/{fj} is a library synth's output, cabled into the module {ti}/{tj}: library synths are silent, so it carries nothing.")
+            if is_silent(fpkg) and tpkg and not is_silent(tpkg):
+                r.warnings.append(f"{fi}/{fj} is a silent library synth's output, cabled into {ti}/{tj}: it carries nothing.")
+            if firmware_of(tpkg) and is_silent(fpkg):
+                pass  # said above
+            elif firmware_of(tpkg) and tj == firmware_of(tpkg).get("input") and fj in CONTROL_OUTPUTS:
+                r.warnings.append(f"{fi}/{fj} is a control signal, cabled into {ti}/{tj}, which takes audio.")
             if tj.endswith("V/Oct Input") and fj in AUDIO_OUTPUTS.get(ffam, ()):
                 r.warnings.append(f"{fi}/{fj} is audio, cabled into {ti}/{tj}: V/Oct inputs want pitch (a Keyboard, Sequencer, Quantizer or Glide output).")
             if tj in GATE_INPUTS and fj == "Pitch Output":
                 r.warnings.append(f"{fi}/{fj} is pitch, cabled into {ti}/{tj}, which wants a gate or clock.")
-            if tj == "Speaker Input" and fj in ("Envelope Output", "Pitch Output", "Gate Output", "Clock Output", "LFO Output"):
+            if tj == "Speaker Input" and fj in CONTROL_OUTPUTS:
                 r.warnings.append(f"{fi}/{fj} is a control signal, cabled straight into the Speaker.")
 
     # Panels shouldn't overlap
@@ -1300,7 +1509,7 @@ def cmd_explain(args):
             print(f"\n{iid}: {inst['synth']} (unchecked){where}")
             continue
         size = panel_size(pkg)
-        silent = ", library synth (silent)" if is_library_synth(pkg) and not pkg.get("engine") else ""
+        silent = ", library synth (silent)" if is_silent(pkg) else ", library synth (maker firmware)" if firmware_of(pkg) else ""
         print(f"\n{iid}: {pkg.get('name')} ({slug_for(pkg)}){where}" + (f", {size[0]} × {size[1]}" if size else "") + silent)
         for key, c in control_entries(pkg.get("control_config")):
             if c["type"] not in GROUP_OF or c["type"] in ("key", "led"):
@@ -1312,18 +1521,33 @@ def cmd_explain(args):
             shown = value if not isinstance(value, str) or c["type"] != "code" else f"<{len(value.splitlines())} lines of code>"
             meaning = readout(pkg, c, value)
             print(f"  {'' if set_ else '(default) '}{name_of(key, c)} = {json.dumps(shown, ensure_ascii=False)}" + (f"  →  {meaning}" if meaning else ""))
+        spec = (firmware_of(pkg) or {}).get("state") or {}
+        saved = (inst.get("controls") or {}).get("state") if is_object(inst.get("controls")) else None
+        for name, s in spec.items():
+            set_ = is_object(saved) and name in saved
+            if set_ or args.all:
+                value = saved[name] if set_ else state_default(s)
+                print(f"  {'' if set_ else '(default) '}state {name} = {json.dumps(value, ensure_ascii=False)}" + (f"  →  {s['about']}" if s.get("about") else ""))
     print("\nCables")
     for fi, fj, ti, tj in rig["cables"]:
         print(f"  {fi}/{fj} → {ti}/{tj}")
-    # Library synths without an engine are silent: they're never heard, and their keys play nothing
-    sounding = [(iid, pkg) for iid, pkg, _, _ in rig["instances"] if pkg and not (is_library_synth(pkg) and not pkg.get("engine"))]
+    # Silent library synths are never heard, and their keys play nothing
+    sounding = [(iid, pkg) for iid, pkg, _, _ in rig["instances"] if pkg and not is_silent(pkg)]
     speakers = [iid for iid, pkg in sounding if family(pkg) == "synth-patch-speaker"]
+    cabled = {(fi, fj) for fi, fj, _, _ in rig["cables"]}
     own_output = [iid for iid, pkg in sounding if not family(pkg) and (pkg.get("engine") or {}).get("output")]
+    own_output += [iid for iid, pkg in sounding if firmware_of(pkg) and firmware_of(pkg).get("output") and (iid, firmware_of(pkg)["output"]) not in cabled]
     keys = [iid for iid, pkg in sounding if any(c["type"] == "key" for _, c in control_entries(pkg.get("control_config")))]
-    heard = ", ".join(speakers) or ", ".join(own_output) or "nothing (library synths are silent: this is a patch sheet)"
+    pads = [iid for iid, pkg in sounding if (firmware_of(pkg) or {}).get("pads")]
+    heard = ", ".join(speakers + own_output) or "nothing (these library synths are silent: this is a patch sheet)"
     print(f"\nHeard through: {heard}")
     if sounding:
-        print(f"Played from: {', '.join(keys) if keys else 'no keys on any panel; notes go to every synth with a keyboard block'}")
+        played = []
+        if keys:
+            played.append(", ".join(keys))
+        if pads:
+            played.append(f"the pads of {', '.join(pads)} (touched by hand or from the computer keys)")
+        print(f"Played from: {'; '.join(played) if played else 'no keys on any panel; notes go to every synth with a keyboard block'}")
     print()
     print_report(r, args.rig)
     return 0 if r.ok else 1
@@ -1393,9 +1617,14 @@ def module_card(pkg, heading=True):
         lines.append(f"### {pkg.get('model') or pkg.get('name')} · `{slug}`")
         lines.append("")
     lines.append(f"Panel {size[0]} × {size[1]} px." if size else "Panel size: see the package.")
-    silent = is_library_synth(pkg) and not pkg.get("engine")
+    silent = is_silent(pkg)
+    fw = firmware_of(pkg)
     if silent:
         lines.append("A library synth from the app: it shows, takes settings and cables, and makes no sound.")
+    elif fw:
+        lines.append("A library synth that makes sound: the app runs its maker's firmware behind the panel.")
+        if pkg.get("description"):
+            lines.append(pkg["description"])
     lines.append("")
     rows = []
     shown_only = []
@@ -1442,11 +1671,16 @@ def module_card(pkg, heading=True):
                 maps.append(f"{param} 1 when true, 0 when false")
             elif t == "code":
                 maps.append(f"{param}, the source")
+        if fw:
+            maps = [fw.get("notes", {}).get(name)] if fw.get("notes", {}).get(name) else []
+            if t == "touch-pad":
+                key = next((k for k, pad in (fw.get("keys") or {}).items() if pad == name), None)
+                maps = [f"key `{key}`" if key else "no key"] + maps
         rows.append(f"| {name} | `{GROUP_OF[t]}` | {kind} | {d_text} |" + ("" if silent else f" {'; '.join(maps) or '–'} |"))
     if rows:
         head = ["| Control | Group | Value | Default |", "| --- | --- | --- | --- |"]
         if not silent:
-            head = [head[0] + " Engine |", head[1] + " --- |"]
+            head = [head[0] + (" Firmware |" if fw else " Engine |"), head[1] + " --- |"]
         lines += head + rows + [""]
     inputs = [name_of(k, c) for k, c in control_entries(pkg.get("control_config")) if c["type"] == "input-jack"]
     outputs = [name_of(k, c) for k, c in control_entries(pkg.get("control_config")) if c["type"] == "output-jack"]
@@ -1455,7 +1689,44 @@ def module_card(pkg, heading=True):
     if shown_only:
         lines.append("")
         lines.append(f"Set by the engine or the player, so rigs leave them out: {', '.join(shown_only)}.")
+    if fw:
+        lines += firmware_card(fw)
     return "\n".join(lines)
+
+
+def firmware_card(fw):
+    """What a firmware synth adds to its card: how it's heard and played, and
+    the settings it keeps."""
+    lines = [""]
+    jacks = []
+    if fw.get("input"):
+        jacks.append(f"`{fw['input']}` takes audio")
+    if fw.get("output"):
+        jacks.append(f"`{fw['output']}` is its sound, heard directly until it's cabled")
+    if jacks:
+        lines.append(f"Audio: {'; '.join(jacks)}. It has no pitch, gate or clock jacks unless they're listed above.")
+    if fw.get("pads"):
+        lines.append(
+            "Pads are played while audio runs, by touch or from the computer keys in the table; a pad in a rig "
+            "(`true`) is only a mark on the panel, never a held pad."
+        )
+    state = fw.get("state") or {}
+    if state:
+        lines += [
+            "",
+            "State: settings the pads change that no panel control shows. In a rig they go in the instance's",
+            '`controls.state`, by these names; leave out any at its start value.',
+            "",
+            "| State | Value | Starts at | Notes |",
+            "| --- | --- | --- | --- |",
+        ]
+        for name, s in state.items():
+            if s.get("values"):
+                kind = ", ".join(f"`{json.dumps(v, ensure_ascii=False)}`" for v in s["values"])
+            else:
+                kind = state_kind(s).replace("a number from ", "").replace("a whole number from ", "whole, ").replace("a whole number", "whole")
+            lines.append(f"| {name} | {kind} | `{json.dumps(state_default(s), ensure_ascii=False)}` | {s.get('about') or '–'} |")
+    return lines
 
 
 def cmd_controls(args):
@@ -1531,9 +1802,12 @@ def cmd_synths(args):
     rows, note = registry.library_rows()
     want = (args.search or "").lower()
     shown = [r for r in rows if want in " ".join(str(r.get(k) or "") for k in ("slug", "name", "manufacturer", "model")).lower()]
+    sounding = registry.sounding()
     for r in sorted(shown, key=lambda r: r["slug"]):
-        print(f"{r['slug']}  {r.get('name') or ''}")
+        print(f"{r['slug']}  {r.get('name') or ''}" + ("  ▶ makes sound" if base_slug(r["slug"]) in sounding else ""))
     print(f"\n{len(shown)} of {len(rows)} library synths. `rig.py controls <slug>` gives one's exact names.")
+    if any(base_slug(r["slug"]) in sounding for r in shown):
+        print("▶ runs its maker's firmware in the app, so it makes sound; the rest are silent panels.")
     if note:
         print(note)
     return 0
