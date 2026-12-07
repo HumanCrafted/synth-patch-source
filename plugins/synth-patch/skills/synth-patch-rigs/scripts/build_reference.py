@@ -14,7 +14,9 @@ examples/rigs/, and commit the result.
 
 It also writes library/app-synths.json: every synth in the app's library, from
 its public API, with each control's and jack's name, type and value settings
-and the panel size (no coordinates or artwork), plus "library", the app's
+and the panel size (no coordinates or artwork), and for a synth that runs its
+maker's firmware in the app, what rig.py needs of it: its audio jacks, start
+values, pads, computer keys and the settings it keeps (no pins or code), plus "library", the app's
 library version from /api/synths/library-version (kept as it was when the app
 has no such endpoint). rig.py reads it when the app can't be reached, and
 stamps that version into rigs it checks. Without the API, the snapshot already here is kept and the
@@ -179,7 +181,8 @@ def write_snapshot(lib):
         doc["library"] = version
     doc["synths"] = synths
     (lib / "app-synths.json").write_text(rig.dumps(doc) + "\n")
-    print(f"  Library snapshot: {len(synths)} synths from {rig.APP}" + (f", library {version}" if version else ""))
+    sounding = sum(1 for s in synths if s.get("firmware"))
+    print(f"  Library snapshot: {len(synths)} synths from {rig.APP}, {sounding} with firmware" + (f", library {version}" if version else ""))
     return True
 
 

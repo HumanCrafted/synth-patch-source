@@ -1,6 +1,6 @@
 {
   "about": "Every synth in the Synth Patch app's library, from https://app.synthpatch.io/api/synths, for checking rigs when the app can't be reached. Written by scripts/build_reference.py; don't edit.",
-  "library": "fd020726cbc2",
+  "library": "9920abe61fb5",
   "synths": [
     {
       "slug": "arturia-drumbrute-impact-564cb1",
@@ -5594,30 +5594,30 @@
       "model": "Touch Audrey II",
       "size": [917, 1457],
       "control_config": {
-        "circle_1": { "name": "Shift A", "type": "touch-pad" },
-        "circle_2": { "name": "Shift B", "type": "touch-pad" },
+        "circle_1": { "name": "TO", "type": "touch-pad" },
+        "circle_2": { "name": "CH", "type": "touch-pad" },
         "circle_3": { "name": "Input", "type": "input-jack" },
         "circle_4": { "name": "Output", "type": "output-jack" },
-        "circle_5": { "name": "Input Gain", "type": "knob", "config": { "valueRange": "unipolar" } },
-        "circle_6": { "name": "Dry/Wet", "type": "knob", "config": { "valueRange": "unipolar" } },
-        "circle_7": { "name": "Size", "type": "knob", "config": { "valueRange": "unipolar" } },
-        "circle_8": { "name": "Low Pass", "type": "knob", "config": { "valueRange": "unipolar" } },
-        "circle_9": { "name": "Frequency", "type": "slider", "config": { "valueRange": "unipolar" } },
-        "circle_10": { "name": "Body", "type": "slider", "config": { "valueRange": "unipolar" } },
-        "circle_11": { "name": "Feedback", "type": "knob", "config": { "valueRange": "unipolar" } },
-        "circle_12": { "name": "High Pass", "type": "knob", "config": { "valueRange": "unipolar" } },
+        "circle_5": { "name": "Input Gain", "type": "knob", "config": { "valueRange": "unipolar", "default": 0.3 } },
+        "circle_6": { "name": "Dry/Wet", "type": "knob", "config": { "valueRange": "unipolar", "default": 0.5 } },
+        "circle_7": { "name": "Size", "type": "knob", "config": { "valueRange": "unipolar", "default": 0.5 } },
+        "circle_8": { "name": "Low Pass", "type": "knob", "config": { "valueRange": "unipolar", "default": 0.4 } },
+        "circle_9": { "name": "Frequency", "type": "slider", "config": { "valueRange": "unipolar", "default": 0.02 } },
+        "circle_10": { "name": "Body", "type": "slider", "config": { "valueRange": "unipolar", "default": 1 } },
+        "circle_11": { "name": "Feedback", "type": "knob", "config": { "valueRange": "unipolar", "default": 0.78 } },
+        "circle_12": { "name": "High Pass", "type": "knob", "config": { "valueRange": "unipolar", "default": 0.02 } },
         "circle_13": { "name": "P01", "type": "touch-pad" },
         "circle_14": { "name": "Octave Down", "type": "touch-pad" },
         "circle_15": {
-          "name": "Free Switch",
+          "name": "S09-S10",
           "type": "toggle",
-          "config": { "positionNames": ["Left", "Center", "Right"] }
+          "config": { "positionNames": ["Left", "Center", "Right"], "default": "Center" }
         },
         "circle_16": { "name": "Octave Up", "type": "touch-pad" },
         "circle_17": {
           "name": "Body Modulation",
           "type": "toggle",
-          "config": { "positionNames": ["Off", "Slow", "Fast"] }
+          "config": { "positionNames": ["Direct", "Slow Random", "Fast Random"], "default": "Direct" }
         },
         "circle_18": { "name": "Note 4", "type": "touch-pad" },
         "circle_19": { "name": "Note 2", "type": "touch-pad" },
@@ -5626,6 +5626,66 @@
         "circle_22": { "name": "Note 5", "type": "touch-pad" },
         "circle_23": { "name": "Note 6", "type": "touch-pad" },
         "circle_24": { "name": "Note 7", "type": "touch-pad" }
+      },
+      "description": "A horrorscape touch synth from Synthux Academy, running open-source firmware on a Daisy Seed. Karplus-Strong feedback loop with distortion, reverb, low- and high-pass filters, drone mode and 12 touch pads.",
+      "firmware": {
+        "platform": "daisy",
+        "input": "Input",
+        "output": "Output",
+        "notes": {
+          "S09-S10": "Not read by this firmware.",
+          "Body Modulation": "Off: the fader sets the body. Slow and Fast: the body moves at random around it."
+        },
+        "defaults": {
+          "Feedback": 0.78,
+          "Input Gain": 0.3,
+          "Dry/Wet": 0.5,
+          "Size": 0.5,
+          "Low Pass": 0.4,
+          "High Pass": 0.02,
+          "Frequency": 0.02,
+          "Body": 1,
+          "Body Modulation": 0,
+          "S09-S10": 1
+        },
+        "pads": [
+          "Octave Down",
+          "P01",
+          "Octave Up",
+          "Note 1",
+          "Note 2",
+          "Note 3",
+          "Note 4",
+          "Note 5",
+          "Note 6",
+          "Note 7",
+          "TO",
+          "CH"
+        ],
+        "keys": {
+          "z": "Octave Down",
+          "c": "Octave Up",
+          "a": "Note 1",
+          "s": "Note 2",
+          "d": "Note 3",
+          "f": "Note 4",
+          "g": "Note 5",
+          "h": "Note 6",
+          "j": "Note 7",
+          "q": "TO",
+          "w": "CH"
+        },
+        "state": {
+          "Octave": { "min": -1, "max": 4 },
+          "Scale": { "values": ["Scale 1", "Scale 2", "Scale 3"] },
+          "Drone": { "values": ["Off", "On"] },
+          "Output Volume": {
+            "decimal": true,
+            "default": 0.7071,
+            "about": "TO + Input Gain. The engine's level is this squared; it starts at 0.5."
+          },
+          "Envelope": { "decimal": true, "about": "CH + Body: how a pad opens the loop and lets it go." }
+        }
       }
     },
     {
@@ -5635,23 +5695,31 @@
       "model": "Touch Bass",
       "size": [917, 1457],
       "control_config": {
-        "circle_1": { "name": "Shift A", "type": "touch-pad" },
-        "circle_2": { "name": "Shift B", "type": "touch-pad" },
+        "circle_1": { "name": "TO", "type": "touch-pad" },
+        "circle_2": { "name": "CH", "type": "touch-pad" },
         "circle_3": { "name": "Input", "type": "input-jack" },
         "circle_4": { "name": "Output", "type": "output-jack" },
-        "circle_5": { "name": "Wave A", "type": "knob", "config": { "valueRange": "bipolar" } },
-        "circle_6": { "name": "Wave B", "type": "knob", "config": { "valueRange": "bipolar" } },
-        "circle_7": { "name": "Density", "type": "knob", "config": { "valueRange": "unipolar" } },
-        "circle_8": { "name": "Notes", "type": "knob", "config": { "valueRange": "unipolar" } },
-        "circle_9": { "name": "Filter Cutoff", "type": "slider", "config": { "valueRange": "unipolar" } },
-        "circle_10": { "name": "Envelope", "type": "slider", "config": { "valueRange": "unipolar" } },
-        "circle_11": { "name": "A+B", "type": "knob", "config": { "valueRange": "unipolar" } },
-        "circle_12": { "name": "Envelope Random", "type": "knob", "config": { "valueRange": "unipolar" } },
+        "circle_5": { "name": "Wave A", "type": "knob", "config": { "valueRange": "bipolar", "default": 1 } },
+        "circle_6": { "name": "Wave B", "type": "knob", "config": { "valueRange": "bipolar", "default": 0 } },
+        "circle_7": { "name": "Density", "type": "knob", "config": { "valueRange": "unipolar", "default": 0.75 } },
+        "circle_8": { "name": "Notes", "type": "knob", "config": { "valueRange": "unipolar", "default": 0 } },
+        "circle_9": { "name": "Cutoff", "type": "slider", "config": { "valueRange": "unipolar", "default": 0.3162 } },
+        "circle_10": { "name": "Envelope", "type": "slider", "config": { "valueRange": "unipolar", "default": 0.1 } },
+        "circle_11": { "name": "B Amount", "type": "knob", "config": { "valueRange": "unipolar", "default": 1 } },
+        "circle_12": { "name": "Variation", "type": "knob", "config": { "valueRange": "unipolar", "default": 0.25 } },
         "circle_13": { "name": "P01", "type": "touch-pad" },
-        "circle_14": { "name": "Minus", "type": "touch-pad" },
-        "circle_15": { "name": "Osc 2 Mode", "type": "toggle", "config": { "positionNames": ["Sound", "AM", "AM"] } },
-        "circle_16": { "name": "Plus", "type": "touch-pad" },
-        "circle_17": { "name": "Arpeggiator", "type": "toggle", "config": { "positionNames": ["Off", "On", "Latch"] } },
+        "circle_14": { "name": "Tempo or Scale Down", "type": "touch-pad" },
+        "circle_15": {
+          "name": "Oscillator B",
+          "type": "toggle",
+          "config": { "positionNames": ["A + B", "A × B Centre", "A × B"], "default": "A + B" }
+        },
+        "circle_16": { "name": "Tempo or Scale Up", "type": "touch-pad" },
+        "circle_17": {
+          "name": "Arpeggiator",
+          "type": "toggle",
+          "config": { "positionNames": ["Off", "Momentary", "Latched"], "default": "Off" }
+        },
         "circle_18": { "name": "Note 4", "type": "touch-pad" },
         "circle_19": { "name": "Note 2", "type": "touch-pad" },
         "circle_20": { "name": "Note 1", "type": "touch-pad" },
@@ -5659,6 +5727,79 @@
         "circle_22": { "name": "Note 5", "type": "touch-pad" },
         "circle_23": { "name": "Note 6", "type": "touch-pad" },
         "circle_24": { "name": "Note 7", "type": "touch-pad" }
+      },
+      "description": "A paraphonic touch bass synth from Synthux Academy, running open-source firmware on a Daisy Seed. Two oscillators, low-pass filter, Euclidean arpeggiator, reverb and 12 touch pads.",
+      "firmware": {
+        "platform": "daisy",
+        "input": "Input",
+        "output": "Output",
+        "notes": { "Oscillator B": "Sound: B is a second voice (A + B). AM and AM Up: B pulses A's volume (A × B)." },
+        "defaults": {
+          "B Amount": 1,
+          "Wave A": 1,
+          "Wave B": 0.5,
+          "Density": 0.75,
+          "Notes": 0,
+          "Variation": 0.25,
+          "Cutoff": 0.3162,
+          "Envelope": 0.1,
+          "Oscillator B": 0,
+          "Arpeggiator": 0
+        },
+        "pads": [
+          "Tempo or Scale Down",
+          "P01",
+          "Tempo or Scale Up",
+          "Note 1",
+          "Note 2",
+          "Note 3",
+          "Note 4",
+          "Note 5",
+          "Note 6",
+          "Note 7",
+          "TO",
+          "CH"
+        ],
+        "keys": {
+          "z": "Tempo or Scale Down",
+          "c": "Tempo or Scale Up",
+          "a": "Note 1",
+          "s": "Note 2",
+          "d": "Note 3",
+          "f": "Note 4",
+          "g": "Note 5",
+          "h": "Note 6",
+          "j": "Note 7",
+          "q": "TO",
+          "w": "CH"
+        },
+        "state": {
+          "Scale": { "values": ["Amara", "Oxalis", "Pigmy"] },
+          "Tempo": {
+            "min": 1,
+            "max": 20,
+            "default": 9,
+            "about": "The firmware's 20 tempo steps, about 9.5 BPM each, from 49 BPM (2) to 220 (20). Step 1 hands the tempo to an external clock. Until a pad first changes it the clock runs at 120 BPM, between steps 9 and 10."
+          },
+          "Voices": { "values": ["Paraphonic", "Mono"] },
+          "Clock Rate": {
+            "values": ["192", "96", "48", "24", "12", "8", "6", "4", "2"],
+            "default": "24",
+            "about": "Pulses per quarter note of the external clock."
+          },
+          "Wave A Shape": { "decimal": true, "about": "TO + Wave A: saw at 0, square at 1." },
+          "Resonance": {
+            "decimal": true,
+            "default": 0.5,
+            "about": "TO + Cutoff. The firmware holds the knob's reading squared."
+          },
+          "Filter Envelope": {
+            "decimal": true,
+            "default": 0.3,
+            "about": "CH + Cutoff: how far each note opens the filter. The knob's reading squared."
+          },
+          "Reverb Mix": { "decimal": true, "default": 0.2, "about": "TO + Variation." }
+        }
       }
     },
     {
@@ -5668,38 +5809,91 @@
       "model": "Touch Bloop",
       "size": [917, 1457],
       "control_config": {
-        "circle_1": { "name": "Shift A", "type": "touch-pad" },
-        "circle_2": { "name": "Shift B", "type": "touch-pad" },
+        "circle_1": { "name": "TO", "type": "touch-pad" },
+        "circle_2": { "name": "CH", "type": "touch-pad" },
         "circle_3": { "name": "Input", "type": "input-jack" },
         "circle_4": { "name": "Output", "type": "output-jack" },
-        "circle_5": { "name": "Position", "type": "knob", "config": { "valueRange": "unipolar" } },
-        "circle_6": { "name": "Pitch", "type": "knob", "config": { "valueRange": "bipolar" } },
-        "circle_7": { "name": "Mod", "type": "knob", "config": { "valueRange": "unipolar" } },
-        "circle_8": { "name": "Reverb", "type": "knob", "config": { "valueRange": "unipolar" } },
-        "circle_9": { "name": "Distort", "type": "slider", "config": { "valueRange": "unipolar" } },
-        "circle_10": { "name": "Filter", "type": "slider", "config": { "valueRange": "bipolar" } },
-        "circle_11": { "name": "Size", "type": "knob", "config": { "valueRange": "unipolar" } },
-        "circle_12": { "name": "Mix", "type": "knob", "config": { "valueRange": "unipolar" } },
+        "circle_5": { "name": "Position", "type": "knob", "config": { "valueRange": "unipolar", "default": 0 } },
+        "circle_6": { "name": "Pitch", "type": "knob", "config": { "valueRange": "bipolar", "default": -0.03 } },
+        "circle_7": { "name": "Mod", "type": "knob", "config": { "valueRange": "unipolar", "default": 0.05 } },
+        "circle_8": { "name": "Reverb", "type": "knob", "config": { "valueRange": "unipolar", "default": 0 } },
+        "circle_9": { "name": "Distort", "type": "slider", "config": { "valueRange": "unipolar", "default": 1 } },
+        "circle_10": { "name": "Filter", "type": "slider", "config": { "valueRange": "bipolar", "default": -0.08 } },
+        "circle_11": { "name": "Size", "type": "knob", "config": { "valueRange": "unipolar", "default": 0.11 } },
+        "circle_12": { "name": "Mix", "type": "knob", "config": { "valueRange": "unipolar", "default": 1 } },
         "circle_13": { "name": "P01", "type": "touch-pad" },
         "circle_14": { "name": "P00", "type": "touch-pad" },
         "circle_15": {
           "name": "Direction",
           "type": "toggle",
-          "config": { "positionNames": ["Forward", "Random", "Reverse"] }
+          "config": { "positionNames": ["Forward", "Random", "Reverse"], "default": "Forward" }
         },
         "circle_16": { "name": "P02", "type": "touch-pad" },
         "circle_17": {
           "name": "Pads",
           "type": "toggle",
-          "config": { "positionNames": ["Latch", "Momentary", "Effects Only"] }
+          "config": { "positionNames": ["Latch", "Momentary", "Effects Only"], "default": "Momentary" }
         },
-        "circle_18": { "name": "Fold", "type": "touch-pad" },
-        "circle_19": { "name": "Wah 2", "type": "touch-pad" },
-        "circle_20": { "name": "Wah", "type": "touch-pad" },
-        "circle_21": { "name": "Clean", "type": "touch-pad" },
-        "circle_22": { "name": "Fold 2", "type": "touch-pad" },
-        "circle_23": { "name": "Wah 3", "type": "touch-pad" },
-        "circle_24": { "name": "Fold 3", "type": "touch-pad" }
+        "circle_18": { "name": "Loop · Fold", "type": "touch-pad" },
+        "circle_19": { "name": "Loop · Wah 2", "type": "touch-pad" },
+        "circle_20": { "name": "Loop · Wah", "type": "touch-pad" },
+        "circle_21": { "name": "Loop · Clean", "type": "touch-pad" },
+        "circle_22": { "name": "Loop · Fold 2", "type": "touch-pad" },
+        "circle_23": { "name": "Loop · Wah 3", "type": "touch-pad" },
+        "circle_24": { "name": "Loop · Fold 3", "type": "touch-pad" }
+      },
+      "description": "A touch looper from Synthux Academy, running open-source firmware on a Daisy Seed. Seven pads loop the input, each with its own wah, wavefold or bit crush, with pitch, blur, reverb and a low/high-pass filter.",
+      "firmware": {
+        "platform": "daisy",
+        "input": "Input",
+        "output": "Output",
+        "defaults": {
+          "Size": 0.11,
+          "Position": 0,
+          "Pitch": 0.485,
+          "Mod": 0.05,
+          "Reverb": 0,
+          "Mix": 1,
+          "Distort": 1,
+          "Filter": 0.46,
+          "Pads": 1,
+          "Direction": 0
+        },
+        "pads": [
+          "P00",
+          "P01",
+          "P02",
+          "Loop · Wah",
+          "Loop · Wah 2",
+          "Loop · Clean",
+          "Loop · Fold",
+          "Loop · Fold 2",
+          "Loop · Wah 3",
+          "Loop · Fold 3",
+          "TO",
+          "CH"
+        ],
+        "keys": {
+          "a": "Loop · Wah",
+          "s": "Loop · Wah 2",
+          "d": "Loop · Clean",
+          "f": "Loop · Fold",
+          "g": "Loop · Fold 2",
+          "h": "Loop · Wah 3",
+          "j": "Loop · Fold 3",
+          "q": "TO",
+          "w": "CH"
+        },
+        "state": {
+          "Flutter": { "decimal": true },
+          "Reverb Feedback": { "decimal": true, "default": 0.87, "about": "TO or CH + Reverb." },
+          "Output Volume": { "decimal": true, "default": 1, "about": "TO or CH + Mix: -60 dB at 0 to 0 dB at 1." },
+          "Input Volume": {
+            "decimal": true,
+            "default": 0.8333,
+            "about": "TO or CH + Filter: -60 dB at 0 to +12 dB at 1; 0 dB is 0.8333."
+          }
+        }
       }
     },
     {
@@ -5713,22 +5907,26 @@
         "circle_2": { "name": "P11", "type": "touch-pad" },
         "circle_3": { "name": "Input", "type": "input-jack" },
         "circle_4": { "name": "Output", "type": "output-jack" },
-        "circle_5": { "name": "Feedback", "type": "knob", "config": { "valueRange": "unipolar" } },
-        "circle_6": { "name": "Mod Rate", "type": "knob", "config": { "valueRange": "unipolar" } },
-        "circle_7": { "name": "Mod Amount", "type": "knob", "config": { "valueRange": "unipolar" } },
-        "circle_8": { "name": "Reverb In", "type": "knob", "config": { "valueRange": "unipolar" } },
-        "circle_9": { "name": "Delay Time", "type": "slider", "config": { "valueRange": "unipolar" } },
-        "circle_10": { "name": "Reverb Size", "type": "slider", "config": { "valueRange": "unipolar" } },
-        "circle_11": { "name": "Delay Mix", "type": "knob", "config": { "valueRange": "unipolar" } },
-        "circle_12": { "name": "Reverb Mix", "type": "knob", "config": { "valueRange": "unipolar" } },
+        "circle_5": { "name": "Feedback", "type": "knob", "config": { "valueRange": "unipolar", "default": 0.4 } },
+        "circle_6": { "name": "Mod Rate", "type": "knob", "config": { "valueRange": "unipolar", "default": 0.3 } },
+        "circle_7": { "name": "Mod Amount", "type": "knob", "config": { "valueRange": "unipolar", "default": 0.2 } },
+        "circle_8": { "name": "Reverb In", "type": "knob", "config": { "valueRange": "unipolar", "default": 0.4 } },
+        "circle_9": { "name": "Delay Time", "type": "slider", "config": { "valueRange": "unipolar", "default": 0.4 } },
+        "circle_10": { "name": "Reverb Size", "type": "slider", "config": { "valueRange": "unipolar", "default": 0.6 } },
+        "circle_11": { "name": "Delay Mix", "type": "knob", "config": { "valueRange": "unipolar", "default": 0.4 } },
+        "circle_12": { "name": "Reverb Mix", "type": "knob", "config": { "valueRange": "unipolar", "default": 0.4 } },
         "circle_13": { "name": "P01", "type": "touch-pad" },
         "circle_14": { "name": "Drive A", "type": "touch-pad" },
-        "circle_15": { "name": "S09-S10", "type": "toggle", "config": { "positionNames": ["Left", "Center", "Right"] } },
+        "circle_15": {
+          "name": "S09-S10",
+          "type": "toggle",
+          "config": { "positionNames": ["Left", "Center", "Right"], "default": "Center" }
+        },
         "circle_16": { "name": "Crush A", "type": "touch-pad" },
         "circle_17": {
-          "name": "Pad Mode",
+          "name": "Pads",
           "type": "toggle",
-          "config": { "positionNames": ["Momentary", "Momentary", "Latch"] }
+          "config": { "positionNames": ["Momentary", "Momentary Centre", "Latch"], "default": "Momentary" }
         },
         "circle_18": { "name": "Crush B", "type": "touch-pad" },
         "circle_19": { "name": "Drive B", "type": "touch-pad" },
@@ -5737,6 +5935,83 @@
         "circle_22": { "name": "Crush C", "type": "touch-pad" },
         "circle_23": { "name": "Delay Off", "type": "touch-pad" },
         "circle_24": { "name": "Reverb Off", "type": "touch-pad" }
+      },
+      "description": "A touch effects unit from Synthux Academy, running open-source firmware on a Daisy Seed. Modulated delay, reverb, three drives and three bit crushers played from the touch pads.",
+      "firmware": {
+        "platform": "daisy",
+        "input": "Input",
+        "output": "Output",
+        "notes": { "S09-S10": "Not read by this firmware." },
+        "defaults": {
+          "Delay Mix": 0.4,
+          "Feedback": 0.4,
+          "Mod Rate": 0.3,
+          "Mod Amount": 0.2,
+          "Reverb In": 0.4,
+          "Reverb Mix": 0.4,
+          "Delay Time": 0.4,
+          "Reverb Size": 0.6,
+          "Pads": 0,
+          "S09-S10": 1
+        },
+        "pads": [
+          "Drive A",
+          "P01",
+          "Crush A",
+          "Drive C",
+          "Drive B",
+          "Bypass",
+          "Crush B",
+          "Crush C",
+          "Delay Off",
+          "Reverb Off",
+          "P10",
+          "P11"
+        ],
+        "keys": {
+          "z": "Drive A",
+          "c": "Crush A",
+          "a": "Drive C",
+          "s": "Drive B",
+          "d": "Bypass",
+          "f": "Crush B",
+          "g": "Crush C",
+          "h": "Delay Off",
+          "j": "Reverb Off"
+        },
+        "state": {
+          "Drive A Amount": { "decimal": true, "default": 0.25 },
+          "Drive B Amount": { "decimal": true, "default": 0.4, "about": "Drive B + Reverb In." },
+          "Drive C Amount": { "decimal": true, "default": 0.45, "about": "Drive C + Reverb In." },
+          "Crush A Amount": {
+            "decimal": true,
+            "default": 0.4,
+            "about": "Crush A + Reverb In: the bitcrush factor; the downsampling follows it."
+          },
+          "Crush B Amount": {
+            "decimal": true,
+            "default": 0.5,
+            "about": "Crush B + Reverb In: the bitcrush factor; the downsampling follows it."
+          },
+          "Crush C Amount": {
+            "decimal": true,
+            "default": 0.8,
+            "about": "Crush C + Reverb In: the bitcrush factor; the downsampling follows it."
+          },
+          "Drive A Level": { "decimal": true, "default": 0.8, "about": "Drive A + Reverb Mix: the knob times 0.8." },
+          "Drive B Level": {
+            "decimal": true,
+            "default": 0.1,
+            "about": "Drive C + Reverb Mix: the knob times 0.8. The firmware has Drive B and Drive C crossed here: holding one sets the other's level."
+          },
+          "Drive C Level": {
+            "decimal": true,
+            "default": 0.1,
+            "about": "Drive B + Reverb Mix: the knob times 0.8. The firmware has Drive B and Drive C crossed here: holding one sets the other's level."
+          },
+          "Crush A Level": { "decimal": true, "default": 0.7, "about": "Crush A + Reverb Mix: the knob times 0.8." },
+          "Crush B Level": { "decimal": true, "default": 0.8, "about": "Crush B + Reverb Mix: the knob times 0.8." }
+        }
       }
     },
     {
@@ -5746,38 +6021,90 @@
       "model": "Touch String",
       "size": [917, 1457],
       "control_config": {
-        "circle_1": { "name": "Tap Tempo", "type": "touch-pad" },
-        "circle_2": { "name": "Shift", "type": "touch-pad" },
+        "circle_1": { "name": "TO", "type": "touch-pad" },
+        "circle_2": { "name": "CH", "type": "touch-pad" },
         "circle_3": { "name": "Input", "type": "input-jack" },
         "circle_4": { "name": "Output", "type": "output-jack" },
-        "circle_5": { "name": "Pitch", "type": "knob", "config": { "valueRange": "bipolar" } },
-        "circle_6": { "name": "Timbre", "type": "knob", "config": { "valueRange": "unipolar" } },
-        "circle_7": { "name": "Density", "type": "knob", "config": { "valueRange": "unipolar" } },
-        "circle_8": { "name": "Notes", "type": "knob", "config": { "valueRange": "unipolar" } },
-        "circle_9": { "name": "Drive", "type": "slider", "config": { "valueRange": "unipolar" } },
-        "circle_10": { "name": "Damp", "type": "slider", "config": { "valueRange": "unipolar" } },
-        "circle_11": { "name": "Brightness", "type": "knob", "config": { "valueRange": "unipolar" } },
-        "circle_12": { "name": "String", "type": "knob", "config": { "valueRange": "unipolar" } },
+        "circle_5": { "name": "Pitch", "type": "knob", "config": { "valueRange": "bipolar", "default": 0 } },
+        "circle_6": { "name": "Timbre", "type": "knob", "config": { "valueRange": "unipolar", "default": 0.5 } },
+        "circle_7": { "name": "Density", "type": "knob", "config": { "valueRange": "unipolar", "default": 0.5 } },
+        "circle_8": { "name": "Notes", "type": "knob", "config": { "valueRange": "unipolar", "default": 0 } },
+        "circle_9": { "name": "Drive", "type": "slider", "config": { "valueRange": "unipolar", "default": 0.5 } },
+        "circle_10": { "name": "Damp", "type": "slider", "config": { "valueRange": "unipolar", "default": 0.5 } },
+        "circle_11": { "name": "Brightness", "type": "knob", "config": { "valueRange": "unipolar", "default": 0.5 } },
+        "circle_12": { "name": "String", "type": "knob", "config": { "valueRange": "unipolar", "default": 0.3 } },
         "circle_13": { "name": "Dampen", "type": "touch-pad" },
         "circle_14": { "name": "Octave Down", "type": "touch-pad" },
         "circle_15": {
-          "name": "Exciter Mode",
+          "name": "Exciter",
           "type": "toggle",
-          "config": { "positionNames": ["Bow", "Pluck + Bow", "Pluck"] }
+          "config": { "positionNames": ["Bow", "Pluck + Bow", "Pluck"], "default": "Pluck" }
         },
         "circle_16": { "name": "Octave Up", "type": "touch-pad" },
         "circle_17": {
           "name": "Arpeggiator",
           "type": "toggle",
-          "config": { "positionNames": ["Off", "Momentary", "Latched"] }
+          "config": { "positionNames": ["Off", "Momentary", "Latched"], "default": "Off" }
         },
-        "circle_18": { "name": "Note 4", "type": "touch-pad" },
-        "circle_19": { "name": "Note 2", "type": "touch-pad" },
-        "circle_20": { "name": "Note 1", "type": "touch-pad" },
-        "circle_21": { "name": "Note 3", "type": "touch-pad" },
-        "circle_22": { "name": "Note 5", "type": "touch-pad" },
-        "circle_23": { "name": "Note 6", "type": "touch-pad" },
-        "circle_24": { "name": "Note 7", "type": "touch-pad" }
+        "circle_18": { "name": "String 4", "type": "touch-pad" },
+        "circle_19": { "name": "String 2", "type": "touch-pad" },
+        "circle_20": { "name": "String 1", "type": "touch-pad" },
+        "circle_21": { "name": "String 3", "type": "touch-pad" },
+        "circle_22": { "name": "String 5", "type": "touch-pad" },
+        "circle_23": { "name": "String 6", "type": "touch-pad" },
+        "circle_24": { "name": "String 7", "type": "touch-pad" }
+      },
+      "description": "A polyphonic physical-modelling string synth from Synthux Academy, running open-source firmware on a Daisy Seed. Pluck or bow seven strings from touch pads, with an arpeggiator, drive and reverb.",
+      "firmware": {
+        "platform": "daisy",
+        "input": "Input",
+        "output": "Output",
+        "defaults": {
+          "Brightness": 0.5,
+          "Pitch": 0.5,
+          "Timbre": 0.5,
+          "Density": 0.5,
+          "Notes": 0,
+          "String": 0.3,
+          "Drive": 0.5,
+          "Damp": 0.5,
+          "Exciter": 2,
+          "Arpeggiator": 0
+        },
+        "pads": [
+          "Octave Down",
+          "Dampen",
+          "Octave Up",
+          "String 1",
+          "String 2",
+          "String 3",
+          "String 4",
+          "String 5",
+          "String 6",
+          "String 7",
+          "TO",
+          "CH"
+        ],
+        "keys": {
+          "z": "Octave Down",
+          "x": "Dampen",
+          "c": "Octave Up",
+          "a": "String 1",
+          "s": "String 2",
+          "d": "String 3",
+          "f": "String 4",
+          "g": "String 5",
+          "h": "String 6",
+          "j": "String 7",
+          "q": "TO",
+          "w": "CH"
+        },
+        "state": {
+          "Octave": { "min": -2, "max": 2 },
+          "Scale": {
+            "values": ["Amara", "Oxalis", "Pigmy", "Major", "Natural Minor", "Minor Pentatonic", "Major Pentatonic"]
+          }
+        }
       }
     },
     {

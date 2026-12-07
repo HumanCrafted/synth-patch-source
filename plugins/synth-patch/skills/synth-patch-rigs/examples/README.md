@@ -60,9 +60,20 @@ A new module first: `custom-dual-vca` has no `extends`. It's built from parts, w
 
 Two library synths, no modules: the DFAM's Pitch output → both of the Matriarch's first two oscillators; Trigger Out → both Matriarch envelopes; the DFAM's VCA output → the Matriarch's Delay 1 In.
 
-- Library synths are silent, so this is a patch diagram. `check` says so as a note, not a warning.
+- These two library synths are silent, so this is a patch diagram. `check` says so as a note, not a warning.
 - Names and values were checked against the app's own panels, fetched by `rig.py` from the public API. Slugs are exact (`moog-dfam-53d6fb`).
 - Knob values are panel positions, not engine units; the notes call them a starting point.
+
+## [String Through FX](string-through-fx.json)
+
+> Something with the Touch String going through the Touch FX, that keeps playing while I tweak it.
+
+Two library synths that make sound, no modules and no Speaker: Touch String's `Output` → Touch FX's `Input`, and the FX is heard directly.
+
+- Both run their maker's firmware in the app (`rig.py synths` marks them), so this plays, unlike a patch sheet.
+- Nothing starts by itself: the Arpeggiator switch is saved on Latched, three pads are marked, and the notes say which keys to tap after Start audio.
+- `state` sets what no panel control shows: the string's octave and scale, and how hard Drive A drives. Names and ranges came from `rig.py controls`.
+- Checked with `rig.py check` and by running both firmwares cabled together in the app's engine.
 
 ## [Matriarch Drone](matriarch-drone.json)
 

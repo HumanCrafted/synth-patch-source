@@ -1,6 +1,6 @@
 # Engine
 
-A synth package's optional `engine` section says how the synth sounds. Without one, a synth is interactive but silent. With one, it plays wherever the app shows it, and in [rigs](rigs.md) its jacks carry real signals to other synths.
+A synth package's optional `engine` section says how the synth sounds. Without one, a synth is interactive but silent, unless the app runs its [maker's firmware](#maker-firmware). With one, it plays wherever the app shows it, and in [rigs](rigs.md) its jacks carry real signals to other synths.
 
 An engine is data, not code. It lists signal **blocks** (an oscillator, a ladder filter, an envelope…), binds the synth's controls to their parameters, and says which jacks reach which block inputs and outputs. The blocks themselves are Synth Patch's own DSP, described below. So a module with one more input is a JSON edit.
 
@@ -35,7 +35,7 @@ The examples: [Demo One](../examples/synths/example-instruments/demo-one/synth.j
 
 | Field | Required | Value |
 | --- | --- | --- |
-| `kind` | | `"blocks"`, the default. `"module"` is [reserved](#reserved-manufacturer-engines). |
+| `kind` | | `"blocks"`, the default. `"module"` is [reserved](#maker-firmware). |
 | `blocks` | yes | The blocks, run in list order once per sample (below). |
 | `leds` | | LEDs lit by signals (below). |
 | `output` | | What reaches the speakers: `"block.port"`, or a list of them, summed. |
@@ -97,9 +97,15 @@ A `keyboard` block takes notes from the computer keyboard, a MIDI device, and th
 
 In a rig, notes go to the synths that have keys on their panel (a Keyboard module, a synth with a keybed). Only when no synth in the rig has keys do they go to every synth with a `keyboard` block. See [Rigs: sound](rigs.md#sound).
 
-### Reserved: manufacturer engines
+### Maker firmware
 
-`"kind": "module"` is reserved for a manufacturer's own engine shipped inside the package: an AudioWorklet module that the package maps the panel onto with the same bindings. It would only load from packages Synth Patch has reviewed, from makers who share their engines. No reader loads one in 2.0: a synth whose engine has `"kind": "module"` reads as silent. The shape will be set in a later version.
+Some synths in the app sound like their hardware because they run it: the maker's own firmware, compiled to WebAssembly and run unchanged against a stand-in for the board. That isn't part of a package. The app holds the firmware and, for each synth it has some for, a mapping from the panel's control and jack names to the board's inputs. It's added only with the maker's OK.
+
+A synth with firmware has no `engine` section, and nothing in its package says it makes sound. What a rig needs to know about one is in [Rigs: firmware synths](rigs.md#firmware-synths): how it's heard and played, and the `state` it keeps. The mapping finds controls by name, so a firmware synth's control names can't change without its mapping changing too.
+
+Firmware runs on a hardware platform (the first is Electrosmith Daisy), and the app lists what it has per platform. More synths and platforms can be added without a format change.
+
+`"kind": "module"` stays reserved for an engine shipped inside a package. No reader loads one in 2.0: a synth whose engine has `"kind": "module"` reads as silent.
 
 ## Signals
 
