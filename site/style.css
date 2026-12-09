@@ -1,0 +1,225 @@
+/* Synth Patch Source site. Palette and type follow synthpatch.io (synth-patch-ui globals.css):
+   mostly black and white, one orange accent, Space Grotesk and IBM Plex Mono. */
+:root {
+  --bg: hsl(0 0% 98%);
+  --ink: hsl(0 0% 0%);
+  --card: hsl(0 0% 100%);
+  --muted: hsl(0 0% 42%);
+  --rule: hsl(0 0% 88%);
+  --soft: hsl(0 0% 93%);
+  --accent: hsl(17 100% 60%);
+  --on-accent: #fff;
+  --code-bg: hsl(0 0% 7%);
+  --code-ink: hsl(0 0% 88%);
+  --code-key: hsl(0 0% 100%);
+  --code-str: hsl(17 100% 66%);
+  --code-num: hsl(160 60% 55%);
+  --code-dim: hsl(0 0% 55%);
+  --sans: 'Space Grotesk', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: hsl(0 0% 4%);
+    --ink: hsl(0 0% 98%);
+    --card: hsl(0 0% 8%);
+    --muted: hsl(0 0% 58%);
+    --rule: hsl(0 0% 14%);
+    --soft: hsl(0 0% 11%);
+    --accent: hsl(17 100% 64%);
+    --on-accent: #000;
+    --code-bg: hsl(0 0% 2%);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1.0625rem/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+a:hover { color: var(--accent); }
+
+code { font-family: var(--mono); font-size: .88em; }
+p code, h3 code { background: var(--soft); padding: .1em .4em; border-radius: 6px; }
+
+img { max-width: 100%; height: auto; display: block; }
+
+.wrap { width: min(1120px, 100% - 3rem); margin-inline: auto; }
+
+/* Header */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--rule);
+}
+.top-row { display: flex; align-items: center; justify-content: space-between; height: 4rem; gap: 1rem; }
+.brand { display: flex; align-items: center; gap: .6rem; font-weight: 700; text-decoration: none; letter-spacing: -.01em; }
+.brand:hover { color: inherit; }
+.mark { width: 1rem; height: 1.4rem; flex: none; }
+.top nav { display: flex; align-items: center; gap: 1.5rem; font-size: .95rem; }
+.top nav a { text-decoration: none; color: var(--muted); }
+.top nav a:hover { color: var(--ink); }
+.top nav a.pill { color: var(--ink); border: 1px solid var(--rule); border-radius: 999px; padding: .3rem .9rem; }
+.top nav a.pill:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* Type */
+h1, h2, h3 { margin: 0; letter-spacing: -.025em; line-height: 1.05; text-wrap: balance; }
+h1 { font-size: clamp(2.75rem, 7.5vw, 5.75rem); font-weight: 700; }
+h2 { font-size: clamp(2rem, 4.5vw, 3.25rem); font-weight: 700; }
+h3 { font-size: 1.3rem; font-weight: 600; letter-spacing: -.01em; line-height: 1.25; }
+.lead { font-size: clamp(1.125rem, 1.8vw, 1.3rem); line-height: 1.5; color: var(--muted); max-width: 44rem; margin: 1.25rem 0 0; }
+.lead a { color: var(--ink); }
+.lead a:hover { color: var(--accent); }
+
+main > section { padding-block: clamp(4rem, 9vw, 7.5rem); border-top: 1px solid var(--rule); }
+main > section.hero { border-top: 0; }
+
+/* Buttons: pills, accent fill on hover, nothing moves */
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+.button {
+  display: inline-block;
+  padding: .75rem 1.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color .15s, color .15s, border-color .15s;
+}
+.button:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.button.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.button.primary:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+/* Hero */
+.hero { padding-top: clamp(3.5rem, 8vw, 6.5rem); }
+.meta { font-family: var(--mono); font-size: .85rem; color: var(--muted); margin: 1.25rem 0 0; }
+.panel { margin: clamp(3rem, 6vw, 4.5rem) 0 0; }
+/* The panel art draws its own rounded frame, so no CSS radius (it would clip the frame when scaled down) */
+.panel img { width: 100%; }
+/* A screenshot inside a section: rectangular, so a CSS radius is safe here */
+.shot-wide { margin: 2.5rem 0 0; }
+.shot-wide img { width: 100%; border: 1px solid var(--rule); border-radius: 14px; }
+.panel figcaption { margin-top: 1rem; font-size: .9rem; color: var(--muted); }
+
+/* Why */
+.points { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; margin-top: 3.5rem; }
+.points > div { border-top: 2px solid var(--ink); padding-top: 1.25rem; }
+.points p { color: var(--muted); margin: .6rem 0 0; font-size: 1rem; }
+
+/* Formats */
+.format { display: grid; grid-template-columns: 4fr 7fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; margin-top: clamp(3rem, 6vw, 5rem); }
+.format-text p { color: var(--muted); margin: .9rem 0 0; }
+.format-text strong { color: var(--ink); font-weight: 600; }
+.tag {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: .4rem;
+  font: 500 .75rem/1 var(--mono);
+  letter-spacing: 0;
+  padding: .35rem .6rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.links { display: flex; flex-wrap: wrap; gap: .5rem; }
+.links a {
+  font-size: .9rem;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+  padding: .3rem .8rem;
+  border-radius: 999px;
+  background: var(--soft);
+  transition: background-color .15s, color .15s;
+}
+.links a:hover { background: var(--accent); color: var(--on-accent); }
+.format-text .links { margin-top: 1.5rem; }
+.lead-links { margin: 1.5rem 0 0; }
+
+.code { background: var(--code-bg); color: var(--code-ink); border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; }
+.code .file {
+  font: 500 .8rem/1 var(--mono);
+  color: var(--code-dim);
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid hsl(0 0% 100% / .08);
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.code pre { margin: 0; padding: 1.25rem; overflow-x: auto; font: 400 .8rem/1.65 var(--mono); scrollbar-width: thin; scrollbar-color: hsl(0 0% 30%) transparent; }
+.code pre code { font-size: inherit; }
+.code .k { color: var(--code-key); }
+.code .s { color: var(--code-str); }
+.code .n { color: var(--code-num); }
+.code.small pre { font-size: .8rem; }
+
+/* Library */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 3rem; }
+.stat {
+  display: block;
+  text-decoration: none;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  padding: 1.75rem;
+  transition: background-color .15s, border-color .15s;
+}
+.stat:hover { color: inherit; border-color: var(--accent); }
+.stat b { display: block; font-size: clamp(3rem, 6vw, 4.5rem); font-weight: 700; line-height: 1; letter-spacing: -.04em; }
+.stat span { display: block; margin-top: .75rem; color: var(--muted); }
+.stat:hover b { color: var(--accent); }
+.chips { list-style: none; padding: 0; margin: 2rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.chips li { font: 500 .85rem/1 var(--mono); padding: .55rem .9rem; border-radius: 999px; background: var(--soft); }
+.chips + p { margin-top: 2rem; }
+
+/* Tools */
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 3rem; }
+.card { background: var(--card); border: 1px solid var(--rule); border-radius: 18px; padding: clamp(1.5rem, 3vw, 2.25rem); display: flex; flex-direction: column; gap: 1rem; }
+.card p { margin: 0; color: var(--muted); }
+.card .note { font-size: .9rem; }
+.card .links { margin-top: auto; padding-top: .5rem; }
+.shot { border-radius: 10px; border: 1px solid var(--rule); }
+
+/* Open */
+/* Section paragraphs after the lead */
+main > section > p:not(.lead):not(.links) { color: var(--muted); max-width: 44rem; margin: 1rem 0 0; }
+main > section > p:not(.lead) a { color: var(--ink); }
+main > section > p:not(.lead):not(.links) a:hover { color: var(--accent); }
+
+/* Footer: quiet; the credit gets a plain underline on hover */
+footer {
+  border-top: 1px solid var(--rule);
+  padding: 2.5rem 0 3rem;
+  font-size: .9rem;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+footer nav { display: flex; gap: 1.25rem; }
+footer a { color: var(--muted); text-decoration: none; }
+footer a:hover { color: var(--ink); }
+footer a.credit { font-weight: 700; }
+footer a.credit:hover { text-decoration: underline solid; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+
+@media (max-width: 900px) {
+  .points { grid-template-columns: 1fr 1fr; }
+  .format { grid-template-columns: 1fr; }
+  .cards { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .top nav a:not(.pill) { display: none; }
+  .points, .stats { grid-template-columns: 1fr; }
+}
