@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}">
+  <link rel="canonical" href="https://source.synthpatch.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://source.synthpatch.io/">
+  <meta property="og:title" content="{{title}}">
+  <meta property="og:description" content="{{share_description}}">
+  <meta property="og:image" content="https://source.synthpatch.io/examples/synths/example-instruments/demo-one/assets/demo1-thumbnail-2268w.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="./" aria-label="Synth Patch Source home">
+        <svg class="mark" viewBox="0 0 102 142" aria-hidden="true"><path d="M9.7251 132.074C22.5037 128.436 38.8648 123.22 38.8648 111.485C38.8648 93.7523 9.72552 99.8561 9.72534 80.4442C9.7251 54.2307 91.8187 54.9047 91.8187 27.2561C91.8187 4.06187 58.9147 3.34823 58.9147 27.2561C58.9147 46.3824 58.9147 72.4749 58.9147 80.4442" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round"/></svg>
+        <span>Synth Patch Source</span>
+      </a>
+      <nav aria-label="Main">
+        {{menu}}
+        <a class="pill" href="https://github.com/HumanCrafted/synth-patch-source">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+{{main}}
+  </main>
+
+  <footer class="wrap">
+    <nav aria-label="Footer">
+      <a href="https://synthpatch.io">Synth Patch</a>
+      <a href="https://github.com/HumanCrafted/synth-patch-source">GitHub</a>
+    </nav>
+    <span>© <span id="year"></span> · Built by <a class="credit" href="https://humancrafted.co">human / crafted</a></span>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Light JSON coloring: keys, strings, numbers. Nothing else on the page needs script.
+    document.querySelectorAll('code.json').forEach(function (el) {
+      var esc = el.textContent.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      el.innerHTML = esc
+        .replace(/("(?:[^"\\]|\\.)*")(\s*:)?/g, function (m, str, colon) {
+          return colon ? '<span class="k">' + str + '</span>' + colon : '<span class="s">' + str + '</span>';
+        })
+        .replace(/([\[\s:,])(-?\d+(?:\.\d+)?)(?=[\s,\]\}])/g, '$1<span class="n">$2</span>');
+    });
+  </script>
+</body>
+</html>
