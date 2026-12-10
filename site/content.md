@@ -252,7 +252,7 @@ Anchor: open
 
 The docs, specs, examples, modules and parts are [CC BY 4.0](https://github.com/HumanCrafted/synth-patch-source/blob/main/LICENSE): credit Synth Patch by Human Crafted LLC. The code is [MIT](https://github.com/HumanCrafted/synth-patch-source/blob/main/LICENSE-CODE). Neither covers the Synth Patch name or logo.
 
-Synth Patch Source supports [interoperable.md](https://interoperable.md/): open formats you own, readable without anyone's permission.
+Synth Patch Source is a signer of [interoperable.md](https://interoperable.md/signers/): open formats you own, readable without anyone's permission.
 
 Buttons:
 - [View on GitHub](https://github.com/HumanCrafted/synth-patch-source)
